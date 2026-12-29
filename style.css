@@ -82,4 +82,25 @@ footer>span{font:italic 24px/1.2 var(--serif);color:var(--red)}
  .phone{font-size:32px}.person{padding-block:12px}.person h3{font-size:29px}.contact h2{margin:12px 0}.contact h2 br{display:none}.contact h2 i::before{content:" "}
 }
 @media(max-width:400px){h1{font-size:clamp(57px,16.4vw,66px)}.hero-actions{gap:14px}.button{padding:13px 15px;gap:10px}.text-link,.sms{font-size:13px}nav{gap:13px}.home h2{font-size:51px}}
+.freya{background:var(--sage);border-block:1px solid #d8dccf;scroll-margin-top:-28px}
+.freya-layout{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:7%;padding-block:clamp(54px,6.6vw,92px)}
+.freya-copy{max-width:49ch}
+.freya h2{margin:18px 0 24px}
+.freya i{color:var(--red)}
+.freya-lead{font:400 clamp(25px,2.1vw,32px)/1.16 var(--serif);letter-spacing:-.014em;margin-bottom:14px;max-width:28ch}
+.freya-lead+p,.freya-es p{color:var(--muted)}
+.freya-es{border-top:1px solid #bfc6b5;padding-top:20px;margin-top:24px}
+.freya-es h3{margin-bottom:10px;font-size:30px;letter-spacing:-.02em}
+.freya-photos{position:relative;width:min(100%,520px);justify-self:center;isolation:isolate}
+.freya-photos a{display:block;background:#fffdf6;padding:8px;box-shadow:2px 8px 18px #4336231c;border:1px solid #d6d5c6}
+.freya-family{width:63%;margin-left:auto;transform:rotate(2deg)}
+.freya-family img{width:100%}
+.freya-portrait{position:absolute;left:0;bottom:22%;width:45%;transform:rotate(-5deg)}
+.freya-detail{display:block;position:relative;aspect-ratio:1/1.12;overflow:hidden}
+.freya-detail img{position:absolute;width:278%;max-width:none;bottom:-80%;left:0}
+.freya-caption{display:flex;align-items:center;justify-content:space-between;font:italic 24px/1 var(--serif);color:var(--red);padding:9px 5px 3px}
+.freya-caption span{font:400 16px/1 var(--sans)}
+.freya-photos a:hover,.freya-photos a:focus-visible{z-index:1;box-shadow:2px 8px 18px #43362330}
+@media(max-width:850px){.freya-layout{grid-template-columns:1fr;gap:36px}.freya-copy{max-width:58ch;justify-self:center}.freya-photos{width:min(97%,435px)}}
+@media(max-width:480px){.freya-layout{padding-block:44px}.freya h2{margin:14px 0 19px}.freya-photos a{padding:5px}.freya-caption{font-size:21px;padding:7px 3px 2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
