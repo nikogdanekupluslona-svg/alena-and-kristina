@@ -17,6 +17,8 @@ PEOPLE = {
 # First photo: file, size, CSS class. A language listed here has its own one.
 HERO = {"": ("photo-theatre.webp", 1000, 1098, "family")}
 HERO["ru"] = ("photo-together.jpg", 720, 1280, "family tall")
+# Languages with the liquid-glass look (glass.css)
+GLASS = ["ru"]
 LANGS = [("es", "", "Español"), ("ca", "ca/", "Català"), ("en", "en/", "English"), ("ru", "ru/", "Русский")]
 
 T = {}
@@ -298,6 +300,8 @@ def profile(d, key):
         <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div>{socials(key, d["name"])}</article>'''
 
 def page(code, path, ver):
+    gv = hashlib.sha1((ROOT / "glass.css").read_bytes()).hexdigest()[:7]
+    glass = f'\n  <link rel="stylesheet" href="@glass.css?v={gv}">' if code in GLASS else ""
     photo, pw, ph, pc = HERO.get(code, HERO[""])
     t = T[code]; up = "../" if path else ""
     alts = "".join(f'<link rel="alternate" hreflang="{c}" href="{BASE}{p}">\n  ' for c, p, _ in LANGS)
@@ -322,7 +326,7 @@ def page(code, path, ver):
   <title>{escape(t["title"])}</title>
   {alts}<link rel="icon" href="@assets/photo-theatre.webp">
   <link rel="preload" href="@assets/fonts/inter-{sub}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="@style.css?v={ver}">
+  <link rel="stylesheet" href="@style.css?v={ver}">{glass}
 </head>
 <body id="top">
   <a class="skip" href="#intro">{t["skip"]}</a>
@@ -373,7 +377,7 @@ def page(code, path, ver):
   <footer class="wrap"><span class="names">{t["names"]}</span><a href="#top">{t["top"]}</a></footer>
 </body>
 </html>
-'''.replace("ИТ-", "ИТ\u2060-\u2060").replace("@assets/", up + "assets/").replace("@style.css", up + "style.css")
+'''.replace("ИТ-", "ИТ\u2060-\u2060").replace("@assets/", up + "assets/").replace("@style.css", up + "style.css").replace("@glass.css", up + "glass.css")
 
 if __name__ == "__main__":
     ver = hashlib.sha1((ROOT / "style.css").read_bytes()).hexdigest()[:7]
