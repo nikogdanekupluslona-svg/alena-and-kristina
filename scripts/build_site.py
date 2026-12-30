@@ -201,6 +201,16 @@ T["ru"].update(
   ("client-unisender.svg", "Unisender", "Сервис рассылок: более 870 тысяч клиентов"), ("client-lakra.png", "Лакра", "Производитель красок: 65 тысяч тонн продукции в год"),
   ("", "VitaMeal", "Российский производитель БАДов")],
  awurl=["https://ratingruneta.ru/target/2026/", "https://ratingruneta.ru/target/2026/commercial-educational-services/", "https://ratingruneta.ru/target/2026/education-training/"],
+ # photo gallery: file, width, height, description. New photos go here.
+ galleryh="Наши фото", galleryui=("Открыть фото крупно", "Закрыть", "Назад", "Вперёд"),
+ gallery=[
+  ("photo-theatre.webp", 1000, 1098, "Алёна и Кристина в театре"),
+  ("together-with-freya.jpeg", 900, 1600, "Алёна и Кристина с Фреей на улице старого города"),
+  ("photo-cafe.webp", 900, 1208, "Кофе с выпечкой в кафе"),
+  ("photo-seaside.webp", 484, 541, "Алёна и Кристина на набережной у моря"),
+  ("photo-evening.webp", 900, 1250, "Вечер в театре"),
+ ],
+ freyamore=["Фрея сидит в розовом свитере и смотрит в камеру", "Фрея в синем костюме на прогулке среди цветов и пальм"],
  nofoot=True)
 T["ca"].update(
  sup="La Freya a coll sobre una taula de pàdel surf, amb canyes al fons",
@@ -367,6 +377,31 @@ def page(code, path, ver):
     people = "\n        ".join(person(t, k, code) for k in order)
     sub2 = f'<p class="sub">{t["sub"]}</p>\n      ' if t.get("sub") else ""
     foot = "<span></span>" if t.get("nofoot") else f'<span class="names">{t["names"]}</span>'
+    photos = f'''<div class="photos">
+        <div><img class="tall" loading="lazy" src="@assets/photo-freya-blue.webp" width="720" height="1140" alt="{t["freyaalt"]}">
+        <img loading="lazy" src="@assets/photo-sea.webp" width="720" height="940" alt="{t["together"]}"></div>
+        <div><img loading="lazy" src="@assets/photo-freya-steps.webp" width="900" height="1179" alt="{t["steps"]}">
+        <img class="tall" loading="lazy" src="@assets/photo-freya-sup.webp" width="900" height="1133" alt="{t["sup"]}"></div>
+      </div>'''
+    if t.get("freyamore"):
+        pics = [("photo-freya-portrait", 531, 722, t["freyamore"][0]), ("photo-freya-blue", 720, 1140, t["freyaalt"]), ("photo-freya-steps", 900, 1179, t["steps"]),
+                ("photo-freya-walk", 528, 704, t["freyamore"][1]), ("photo-sea", 720, 940, t["together"]), ("photo-freya-sup", 900, 1133, t["sup"])]
+        photos = '<div class="photos six">' + "".join(f'<img loading="lazy" src="@assets/{f}.webp" width="{w}" height="{h}" alt="{a}">' for f, w, h, a in pics) + "</div>"
+    pair = f'''<div class="pair"><img loading="lazy" src="@assets/photo-evening.webp" width="900" height="1250" alt="{t["evening"]}"><img loading="lazy" src="@assets/photo-cafe.webp" width="900" height="1208" alt="{t["cafe"]}"></div>'''
+    gallery = ""
+    if t.get("gallery"):
+        pair = ""
+        op, cl, bk, nx = t["galleryui"]
+        ims = t["gallery"]
+        strip = "".join(f'<button type="button" data-n="{n}" aria-label="{op}: {a}"><img loading="lazy" src="@assets/{f}" width="{w}" height="{h}" alt="{a}"></button>' for n, (f, w, h, a) in enumerate(ims))
+        big = "".join(f'<div><img loading="lazy" src="@assets/{f}" width="{w}" height="{h}" alt="{a}"></div>' for f, w, h, a in ims)
+        gallery = f'''
+      <div class="gallery" id="photos"><h2>{t["galleryh"]}</h2><div class="strip">{strip}</div></div>
+      <dialog class="box" aria-label="{t["galleryh"]}"><div class="big">{big}</div><button type="button" class="x" aria-label="{cl}"></button><button type="button" class="go bk" aria-label="{bk}"></button><button type="button" class="go nx" aria-label="{nx}"></button></dialog>''' + '''
+      <script>(function(){var d=document.querySelector(".box"),b=d.querySelector(".big");function go(k){b.scrollBy({left:k*b.clientWidth,behavior:"smooth"})}
+      document.querySelectorAll(".strip button").forEach(function(e){e.addEventListener("click",function(){d.showModal();document.documentElement.style.overflow="hidden";b.scrollTo({left:e.dataset.n*b.clientWidth,behavior:"instant"})})});
+      d.addEventListener("close",function(){document.documentElement.style.overflow=""});d.querySelector(".x").addEventListener("click",function(){d.close()});d.querySelector(".bk").addEventListener("click",function(){go(-1)});d.querySelector(".nx").addEventListener("click",function(){go(1)});
+      b.addEventListener("click",function(e){if(e.target.tagName!=="IMG")d.close()});d.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(e.key==="ArrowLeft"?-1:1)}})})()</script>'''
     menu = MENU.get(code) or list(zip(("work", "home", "contact"), t["nav"]))
     nav = "".join(f'<a class="wide" href="#{i}">{x}</a>' for i, x in menu)
     about = ' id="about"' if code in MENU else ""
@@ -406,7 +441,7 @@ def page(code, path, ver):
   <main>
     <section class="sheet"{about} aria-labelledby="sheet-title"><div class="wrap"><h2 id="sheet-title">{t["sheet"]}</h2><dl>{facts}</dl>
       <div class="story"><div><h2>{t["storyh"]}</h2>{"".join(f"<p>{x}</p>" for x in t["story"])}</div>
-      <div class="pair"><img loading="lazy" src="@assets/photo-evening.webp" width="900" height="1250" alt="{t["evening"]}"><img loading="lazy" src="@assets/photo-cafe.webp" width="900" height="1208" alt="{t["cafe"]}"></div></div></div></section>
+      {pair}</div>{gallery}</div></section>
     <section class="work" id="work" aria-labelledby="work-title"><div class="wrap">
       <div class="head"><h2 id="work-title">{t["workh"]}</h2><p>{t["workp"]}</p></div>
       <div class="profiles">
@@ -421,12 +456,7 @@ def page(code, path, ver):
     </div></section>
     <section class="freya wrap" id="freya" aria-labelledby="freya-title">
       <div class="freya-copy"><h2 id="freya-title">{t["freyah"]}</h2><p class="lead">{t["freyalead"]}</p><p>{t["freyap"]}</p>{es}</div>
-      <div class="photos">
-        <div><img class="tall" loading="lazy" src="@assets/photo-freya-blue.webp" width="720" height="1140" alt="{t["freyaalt"]}">
-        <img loading="lazy" src="@assets/photo-sea.webp" width="720" height="940" alt="{t["together"]}"></div>
-        <div><img loading="lazy" src="@assets/photo-freya-steps.webp" width="900" height="1179" alt="{t["steps"]}">
-        <img class="tall" loading="lazy" src="@assets/photo-freya-sup.webp" width="900" height="1133" alt="{t["sup"]}"></div>
-      </div>
+      {photos}
     </section>
     <section class="contact" id="contact" aria-labelledby="contact-title"><div class="wrap">
       <div><h2 id="contact-title">{t["conth"]}</h2><p>{t["contp"]}</p><p class="hint">{t["hint"]}</p></div>
