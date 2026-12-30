@@ -1,4 +1,4 @@
-"""Builds index.html (English), ru/index.html and ca/index.html from one template.
+"""Builds index.html (English) and the es, ca and ru versions from one template.
 Run from the site root: python3 scripts/build_site.py
 Edit texts in T, contacts in PEOPLE. An empty contact is not shown."""
 import hashlib, pathlib
@@ -13,7 +13,7 @@ PEOPLE = {
         ("LinkedIn", "https://www.linkedin.com/in/alenamumladze/"), ("YouTube", "https://www.youtube.com/@alena_mumladze")]),
     "kristina": dict(phone="+34 743 002 214", whatsapp=True, telegram="", socials=[]),
 }
-LANGS = [("en", "", "English"), ("ru", "ru/", "Русский"), ("ca", "ca/", "Català")]
+LANGS = [("en", "", "English"), ("es", "es/", "Español"), ("ca", "ca/", "Català"), ("ru", "ru/", "Русский")]
 
 T = {}
 T["en"] = dict(
@@ -189,6 +189,62 @@ T["ca"].update(
  clih="Alguns dels nostres clients", cli="TVOE, CIAN, Tutu, Universitat HSE, Unisender, Lakra, VitaMeal",
  awh="Premis Runet Rating 2026", awp="La nostra agència HotHeads Band en el rànquing d’agències de publicitat segmentada de Rússia:",
  aw=[("20","20è lloc general"),("3","3r lloc en formació comercial"),("4","4t lloc en educació")], awalt="Diploma Runet Rating 2026: ")
+
+T["es"] = dict(
+ title="Alena y Kristina · Un hogar en España",
+ desc="Os presentamos a Alena y Kristina: dos profesionales consolidadas, con ingresos altos y estables, tranquilas y cuidadosas con la casa en la que viven.",
+ ogdesc="Nuestro trabajo, nuestra vida en casa y cómo contactar con nosotras. Una presentación personal para propietarios.",
+ skip="Ir a la presentación", names="Alena <i>y</i> Kristina", top="Volver arriba",
+ navlabel="Navegación principal", langlabel="Idioma", nav=["Trabajo", "En casa", "Contacto"],
+ h1="Vuestro piso, en buenas manos",
+ lead="Somos Alena y Kristina. Llevamos 20 años juntas, tenemos una empresa informática y nos hemos mudado a España para vivir aquí. Nos encantaría alquilar un piso amueblado en Barcelona o alrededores y cuidarlo como si fuera nuestro.",
+ cta="Concertar una visita", meet="Conoced a Freya",
+ famalt="Alena y Kristina, sonrientes en el patio de butacas de un teatro",
+ sheet="Quiénes somos, en pocas palabras",
+ facts=[("Quiénes somos","Una pareja, juntas desde hace 20 años, las dos de 39"),("Ingresos","Altos y estables, con justificantes si los pedís"),("Trabajo","Dueña de una empresa informática y analista informática en una empresa de EE. UU."),
+        ("Qué buscamos","Un piso amueblado en Barcelona o alrededores"),("En casa","No fumamos, no bebemos y no hacemos fiestas"),("Entrada","Flexible, cuando os venga bien")],
+ workh="Un trabajo que da confianza",
+ workp="Alena es dueña de una empresa informática y Kristina trabaja como analista informática para una empresa de Estados Unidos. Tenemos ingresos altos y estables y, si lo pedís, os facilitaremos justificantes de trabajo y de ingresos.",
+ a=dict(name="Alena", role="Empresaria informática, consultora y formadora", alt="Retrato de Alena", ps=[
+  "Soy Alena Mumladze. Tengo una empresa informática y al menos 15 años de experiencia en marketing digital y negocios. Fundé HotHeads Band, la agencia digital que he dirigido junto con Kristina, y he asesorado a grandes marcas rusas e internacionales.",
+  "Ayudo a empresarios a entender sus resultados, mejorar su marketing y crecer de forma más sistemática.",
+  "He dado clases en la Universidad HSE, la Universidad Estatal de San Petersburgo, Netology y Skillbox, y participo como ponente en congresos del sector como SMM-Day, Prodexpo y Stachka."],
+  links=[("https://mumladze.ru/","Web personal de Alena"),("https://hot-head.ru/","HotHeads Band")]),
+ k=dict(name="Kristina", role="Analista informática y cofundadora de una agencia", alt="Retrato de Kristina", ps=[
+  "Soy Kristina Fedorova. Trabajo como analista informática en NBSE Consulting, una empresa de Estados Unidos que ayuda a otras empresas a conectar sus sistemas, mejorar sus procesos y aprovechar mejor sus datos.",
+  "Tengo al menos 15 años de experiencia en negocios, consultoría de marketing y dirección de agencias. Soy cofundadora de HotHeads Band, que dirigí junto con Alena.",
+  "También tengo formación profesional en danza. En casa valoro la calma y el orden, tanto para trabajar como para descansar."],
+  links=[("https://www.nbseconsulting.com/","NBSE Consulting"),("https://hot-head.ru/","HotHeads Band")]),
+ homeh="Cómo cuidaremos vuestra casa",
+ homep="Somos tranquilas y ordenadas, nos gusta nuestro trabajo y queremos a los animales. En nuestro tiempo libre vamos a museos y exposiciones y quedamos con amigos.",
+ home=[("Limpia y ordenada","Limpiamos con regularidad, mantenemos la cocina y el baño en orden y cuidamos los pequeños detalles que conservan bien un piso."),
+  ("Cuidado con vuestras cosas","Tratamos con cuidado los muebles, los suelos y los electrodomésticos, seguimos las instrucciones y os avisaremos enseguida si algo necesita atención."),
+  ("Tranquilas por naturaleza","De día trabajamos y de noche dormimos. No hacemos ruido y respetamos las horas de descanso."),
+  ("Buenas vecinas","Ninguna de las dos fuma ni bebe. No hacemos fiestas y respetamos las normas de la comunidad.")],
+ freyah="Os presentamos a Freya", freyalead="Es la pequeña que llevamos en brazos.",
+ freyap="Adoptamos a Freya en una protectora. Pesa solo 8 kg y es muy dulce, tranquila y educada. Cuando salimos, se queda en casa sin ladrar ni molestar a los vecinos y no estropea los muebles. Nosotras nos ocupamos de que el piso esté siempre limpio y cuidado.",
+ freyaes=None,
+ together="Las tres junto al mar, con Freya en brazos",
+ freyaalt="Freya, nuestra perrita negra y marrón, en brazos delante de una puerta azul",
+ conth="¿Quedamos para ver el piso?",
+ contp="Nos encantaría ver el piso y conoceros. Llamad o escribid a cualquiera de las dos en inglés o en ruso. La fecha de entrada es flexible y podemos hablar de todos los detalles de la estancia.",
+ call="Llamar a {n}: {p}", sms="SMS", hint="El botón de WhatsApp abre un chat con un saludo ya escrito. Podéis cambiarlo antes de enviarlo.",
+ msg="¡Hola, {n}! He visto vuestra página y me gustaría hablar con vosotras sobre el alquiler de un piso.", voc=dict(alena="Alena",kristina="Kristina"),
+ steps="Con Freya en brazos en unas escaleras sobre la ciudad", evening="Una noche en el teatro", cafe="Café y bollería en una cafetería",
+ sup="Freya en brazos sobre una tabla de paddle surf, con juncos al fondo",
+ stageh="En el escenario y en eventos del sector",
+ stage=[("Una ponencia con el micrófono en la mano","Surovy Piter Forum"),("Una ponencia delante de una diapositiva","Congreso Stachka"),("La sala llena durante una ponencia","Surovy Piter Forum, el público"),("Una ponencia junto a la pantalla del foro","EFEA, Foro Euroasiático de Eventos"),("Un grupo de siete personas en el photocall","Surovy Piter SMM")],
+ storyh="Veinte años juntas, ahora en España",
+ story=["Llevamos 20 años juntas y creamos nuestra empresa informática en Rusia. Ahora nos hemos mudado a España para vivir aquí y hacerla crecer aquí.",
+  "También trabajamos con Estados Unidos: Kristina es analista informática en una empresa estadounidense."],
+ bizh="A qué nos dedicamos", bizp="Hacemos aplicaciones y contenidos, llevamos tráfico a las empresas y gestionamos su publicidad. Aquí tenéis algunos ejemplos.",
+ ex=[("app-wildfire","https://wildfire-map.org/","US Wildfire Tracker","Una aplicación y una web con un mapa en directo de los incendios forestales en Estados Unidos."),
+  ("app-pik","https://chat-downloader.com/","Pik","Una extensión de Chrome que guarda los chats y proyectos de Claude en archivos.")],
+ work2=[("Publicidad y tráfico","Campañas para tiendas, universidades, hoteles y teatros, con los resultados publicados como casos de éxito.","https://hot-head.ru/keisi","Ver los casos"),
+  ("Contenidos","Artículos y posicionamiento en buscadores, incluido un blog sobre marketing e IA.","https://hot-head.ru/blog","Leer el blog")],
+ clih="Algunos de nuestros clientes", cli="TVOE, CIAN, Tutu, Universidad HSE, Unisender, Lakra, VitaMeal",
+ awh="Premios Runet Rating 2026", awp="Nuestra agencia HotHeads Band en la clasificación de agencias de publicidad segmentada de Rusia:",
+ aw=[("20","20.º puesto general"),("3","3.er puesto en formación comercial"),("4","4.º puesto en educación")], awalt="Diploma Runet Rating 2026: ")
 
 STAGE = [("forum", 900, 1081), ("stachka", 1000, 667), ("hall", 1000, 667), ("efea", 1000, 667), ("team", 1000, 667)]
 
