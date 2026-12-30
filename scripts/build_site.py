@@ -14,6 +14,9 @@ PEOPLE = {
         ("LinkedIn", "https://www.linkedin.com/in/alenamumladze/"), ("YouTube", "https://www.youtube.com/@alena_mumladze")]),
     "kristina": dict(phone="+34 743 002 214", whatsapp=True, telegram="", socials=[]),
 }
+# First photo: file, size, CSS class. A language listed here has its own one.
+HERO = {"": ("photo-theatre.webp", 1000, 1098, "family")}
+HERO["ru"] = ("photo-together.jpg", 720, 1280, "family tall")
 LANGS = [("es", "", "Español"), ("ca", "ca/", "Català"), ("en", "en/", "English"), ("ru", "ru/", "Русский")]
 
 T = {}
@@ -66,8 +69,8 @@ T["ru"] = dict(
  navlabel="Основная навигация", langlabel="Язык", nav=["Работа", "Дома", "Контакты"],
  h1="Ваша квартира в&nbsp;бережных руках",
  lead="Мы Алёна и Кристина. Мы вместе 20 лет, у нас ИТ-бизнес, и мы переехали в Испанию, чтобы здесь жить. Хотим снять квартиру с мебелью в Барселоне или рядом и заботиться о ней как о своей.",
- cta="Договориться о просмотре", meet="Познакомиться с Фреей",
- famalt="Алёна и Кристина улыбаются в зале театра",
+ cta="Связаться", meet="",
+ famalt="Алёна и Кристина улыбаются, прижавшись друг к другу",
  sheet="Коротко о нас",
  facts=[("Кто мы","Пара, вместе 20 лет, обеим по 39"),("Доход","Высокий и стабильный, подтвердим по запросу"),("Работа","Владелица ИТ-компании и ИТ-аналитик в компании из США"),
         ("Что ищем","Квартиру с мебелью в Барселоне или рядом"),("Дома","Не курим, не пьём, вечеринок не устраиваем"),("Заезд","Дата гибкая, подстроимся под вас")],
@@ -298,10 +301,12 @@ def profile(d, key):
         <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div>{socials(key, d["name"])}</article>'''
 
 def page(code, path, ver):
+    photo, pw, ph, pc = HERO.get(code, HERO[""])
     t = T[code]; up = "../" if path else ""
     alts = "".join(f'<link rel="alternate" hreflang="{c}" href="{BASE}{p}">\n  ' for c, p, _ in LANGS)
     langs = "".join(f'<a href="{up}{p or "./"}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == code else ""}>{n}</a>' for c, p, n in LANGS)
     facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["facts"])
+    more = f'<a class="more" href="#freya">{t["meet"]}</a>' if t["meet"] else ""
     home = "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in t["home"])
     es = f'<div class="es" lang="es"><h3>{t["freyaes"][0]}</h3><p>{t["freyaes"][1]}</p></div>' if t["freyaes"] else ""
     sub = "cyrillic" if code == "ru" else "latin"
@@ -315,7 +320,7 @@ def page(code, path, ver):
   <meta name="description" content="{escape(t["desc"])}">
   <meta property="og:title" content="{escape(t["title"])}">
   <meta property="og:description" content="{escape(t["ogdesc"])}">
-  <meta property="og:image" content="{BASE}assets/photo-theatre.webp">
+  <meta property="og:image" content="{BASE}assets/{photo}">
   <title>{escape(t["title"])}</title>
   {alts}<link rel="icon" href="@assets/photo-theatre.webp">
   <link rel="preload" href="@assets/fonts/inter-{sub}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -331,8 +336,8 @@ def page(code, path, ver):
   <section class="hero wrap" id="intro" aria-labelledby="hero-title">
     <div><h1 id="hero-title">{t["h1"]}</h1>
       <p class="lead">{t["lead"]}</p>
-      <div class="actions"><a class="btn ink" href="#contact">{t["cta"]}</a><a class="more" href="#freya">{t["meet"]}</a></div></div>
-    <div><img class="family" src="@assets/photo-theatre.webp" width="1000" height="1098" alt="{t["famalt"]}" fetchpriority="high"></div>
+      <div class="actions"><a class="btn ink" href="#contact">{t["cta"]}</a>{more}</div></div>
+    <div><img class="{pc}" src="@assets/{photo}" width="{pw}" height="{ph}" alt="{t["famalt"]}" fetchpriority="high"></div>
   </section>
   <main>
     <section class="sheet" aria-labelledby="sheet-title"><div class="wrap"><h2 id="sheet-title">{t["sheet"]}</h2><dl>{facts}</dl>

@@ -34,7 +34,7 @@ nav{display:flex;gap:26px}nav a{color:var(--ink);font-size:16px;padding-block:10
 .btn:hover{text-decoration:none}
 .btn.ink{background:var(--blue);color:#fff;min-height:52px;padding-inline:26px}.btn.ink:hover{background:#0057b0}
 .more{font-weight:500;padding-block:10px}
-.family{width:100%;border-radius:28px;aspect-ratio:1/1.05;object-fit:cover;object-position:45% 40%}
+.family{width:100%;border-radius:28px;aspect-ratio:1/1.05;object-fit:cover;object-position:45% 40%}.family.tall{aspect-ratio:4/5;object-position:50% 50%}
 
 .sheet{background:var(--gray);padding-block:88px}
 .sheet dl{margin-top:32px;background:#fff;border-radius:var(--r);padding-inline:26px}
