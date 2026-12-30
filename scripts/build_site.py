@@ -19,6 +19,15 @@ HERO = {"": ("photo-theatre.webp", 1000, 1098, "family")}
 HERO["ru"] = ("photo-together.jpg", 720, 1280, "family tall")
 # Languages with the liquid-glass look (glass.css)
 GLASS = ["ru"]
+# Contact photos taken from Telegram profiles, by language and person
+AVATARS = {"ru": {"alena": "avatar-alena.jpg", "kristina": "avatar-kristina.jpg"}}
+# Contacts shown only in some languages so far
+EXTRA = {"ru": {"kristina": dict(telegram="smmfedorova", socials=[
+    ("Instagram", "https://www.instagram.com/fedorova.guru/"), ("Facebook", "https://www.facebook.com/kris.fedorova")])}}
+# Languages where Kristina comes first in the contacts
+KRISTINA_FIRST = ["ru"]
+# Own menu: link and text
+MENU = {"ru": [("about", "Кто мы"), ("contact", "Контакты")]}
 LANGS = [("es", "", "Español"), ("ca", "ca/", "Català"), ("en", "en/", "English"), ("ru", "ru/", "Русский")]
 
 T = {}
@@ -67,10 +76,10 @@ T["ru"] = dict(
  title="Алёна и Кристина · Дом в Испании",
  desc="Алёна и Кристина ищут квартиру в Барселоне на долгий срок, от 11 месяцев. Высокий стабильный доход и спокойный образ жизни.",
  ogdesc="О нашей работе, о том, как мы живём, и как с нами связаться. Личное знакомство для владельцев жилья.",
- skip="Перейти к знакомству", names="Алёна <i>и</i> Кристина", top="Наверх",
+ skip="Перейти к знакомству", names="Ищем квартиру в&nbsp;Барселоне", top="Наверх",
  navlabel="Основная навигация", langlabel="Язык", nav=["Работа", "Дома", "Контакты"],
- h1="Ищем квартиру в&nbsp;Барселоне",
- lead="Мы Алёна и Кристина, вместе 20 лет, у нас ИТ-бизнес. Ищем квартиру на долгий срок (от 11 месяцев), но готовы и на темпораду. Рассмотрим любые районы, варианты саблета.",
+ h1="Алёна и&nbsp;Кристина",
+ lead="Мы вместе 20 лет, у нас ИТ-бизнес. Ищем квартиру на долгий срок (от 11 месяцев), но готовы и на темпораду. Рассмотрим любые районы, варианты саблета.",
  cta="Связаться", meet="",
  famalt="Алёна и Кристина улыбаются, прижавшись друг к другу",
  sheet="Коротко о нас",
@@ -99,7 +108,7 @@ T["ru"] = dict(
  conth="Давайте договоримся о просмотре",
  contp="Будем рады посмотреть квартиру и познакомиться с вами. Звоните или пишите любой из нас по-русски или по-английски. Дата заезда гибкая, детали с удовольствием обсудим.",
  call="Позвонить: {n}, {p}", sms="SMS", hint="Кнопка WhatsApp открывает чат с готовым приветствием. Перед отправкой его можно изменить.",
- msg="Здравствуйте, {n}! Пишу с вашей страницы, хочу поговорить об аренде квартиры.", voc=dict(alena="Алёна",kristina="Кристина"),
+ msg="Здравствуйте, {n}! Хочу поговорить об аренде квартиры.", voc=dict(alena="Алёна",kristina="Кристина"),
 )
 T["ca"] = dict(
  title="Alena i Kristina · Una llar a Espanya",
@@ -256,8 +265,11 @@ ICONS = {  # Simple Icons, 24x24
  "YouTube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
 }
 
-def socials(key, n):
-    a = "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer" aria-label="{x}: {n}" title="{x}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="{ICONS[x]}"/></svg></a>' for x, u in PEOPLE[key]["socials"])
+def contacts(key, code):
+    return {**PEOPLE[key], **EXTRA.get(code, {}).get(key, {})}
+
+def socials(key, n, code):
+    a = "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer" aria-label="{x}: {n}" title="{x}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="{ICONS[x]}"/></svg></a>' for x, u in contacts(key, code)["socials"])
     return f'<div class="soc">{a}</div>' if a else ""
 
 STAGE = [("forum", 900, 1081), ("stachka", 1000, 667), ("hall", 1000, 667), ("efea", 1000, 667), ("team", 1000, 667)]
@@ -275,8 +287,8 @@ def business(t):
       <h3 class="stageh">{t["stageh"]}</h3><div class="stage">{st}</div>
     </div></section>'''
 
-def person(t, key):
-    c, n = PEOPLE[key], t["a" if key == "alena" else "k"]["name"]
+def person(t, key, code):
+    c, n = contacts(key, code), t["a" if key == "alena" else "k"]["name"]
     tel = c["phone"].replace(" ", "")
     msg = quote(t["msg"].format(n=t["voc"][key]))
     b = []
@@ -285,19 +297,22 @@ def person(t, key):
     if c["telegram"]:
         b.append(f'<a class="btn line" href="https://t.me/{c["telegram"]}?text={msg}" target="_blank" rel="noopener noreferrer" aria-label="Telegram: {n}">Telegram</a>')
     b.append(f'<a class="btn line" href="sms:{tel}" aria-label="SMS: {n}">{t["sms"]}</a>')
-    soc = socials(key, n)
+    soc = socials(key, n, code)
     call = escape(t["call"].format(n=n, p=c["phone"]))
-    img = "alena" if key == "alena" else "kristina"
-    return f'''<div class="person"><img loading="lazy" src="@assets/{img}.webp" width="96" height="96" alt=""><div>
+    img = f'<img loading="lazy" src="@assets/{key}.webp" width="96" height="96" alt="">'
+    av = AVATARS.get(code, {}).get(key)
+    if av:
+        img = f'<span class="av {key}"><img loading="lazy" src="@assets/{av}" width="320" height="320" alt=""></span>'
+    return f'''<div class="person">{img}<div>
           <h3>{n}</h3><a class="phone" href="tel:{tel}" aria-label="{call}">{c["phone"]}</a>
           <div class="btns">{"".join(b)}</div>{soc}</div></div>'''
 
-def profile(d, key):
+def profile(d, key, code):
     size = 'width="670" height="619"' if key == "alena" else 'width="351" height="324"'
     ps = "".join(f"<p>{p}</p>" for p in d["ps"])
     ls = "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{x}</a>' for u, x in d["links"])
     return f'''<article class="profile" aria-labelledby="{key}-name"><img loading="lazy" src="@assets/{key}.webp" {size} alt="{d["alt"]}">
-        <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div>{socials(key, d["name"])}</article>'''
+        <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div>{socials(key, d["name"], code)}</article>'''
 
 def page(code, path, ver):
     gv = hashlib.sha1((ROOT / "glass.css").read_bytes()).hexdigest()[:7]
@@ -308,6 +323,11 @@ def page(code, path, ver):
     langs = "".join(f'<a href="{up}{p or "./"}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == code else ""}>{n}</a>' for c, p, n in LANGS)
     facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["facts"])
     more = f'<a class="more" href="#freya">{t["meet"]}</a>' if t["meet"] else ""
+    order = ("kristina", "alena") if code in KRISTINA_FIRST else ("alena", "kristina")
+    people = "\n        ".join(person(t, k, code) for k in order)
+    menu = MENU.get(code) or list(zip(("work", "home", "contact"), t["nav"]))
+    nav = "".join(f'<a class="wide" href="#{i}">{x}</a>' for i, x in menu)
+    about = ' id="about"' if code in MENU else ""
     home = "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in t["home"])
     home = f"<ul>{home}</ul>" if home else ""
     es = f'<div class="es" lang="es"><h3>{t["freyaes"][0]}</h3><p>{t["freyaes"][1]}</p></div>' if t["freyaes"] else ""
@@ -332,7 +352,7 @@ def page(code, path, ver):
   <a class="skip" href="#intro">{t["skip"]}</a>
   <header class="mast wrap">
     <a class="names" href="#top">{t["names"]}</a>
-    <nav aria-label="{t["navlabel"]}"><a class="wide" href="#work">{t["nav"][0]}</a><a class="wide" href="#home">{t["nav"][1]}</a><a class="wide" href="#contact">{t["nav"][2]}</a></nav>
+    <nav aria-label="{t["navlabel"]}">{nav}</nav>
     <div class="langs" role="group" aria-label="{t["langlabel"]}">{langs}</div>
   </header>
   <section class="hero wrap" id="intro" aria-labelledby="hero-title">
@@ -342,14 +362,14 @@ def page(code, path, ver):
     <div><img class="{pc}" src="@assets/{photo}" width="{pw}" height="{ph}" alt="{t["famalt"]}" fetchpriority="high"></div>
   </section>
   <main>
-    <section class="sheet" aria-labelledby="sheet-title"><div class="wrap"><h2 id="sheet-title">{t["sheet"]}</h2><dl>{facts}</dl>
+    <section class="sheet"{about} aria-labelledby="sheet-title"><div class="wrap"><h2 id="sheet-title">{t["sheet"]}</h2><dl>{facts}</dl>
       <div class="story"><div><h2>{t["storyh"]}</h2>{"".join(f"<p>{x}</p>" for x in t["story"])}</div>
       <div class="pair"><img loading="lazy" src="@assets/photo-evening.webp" width="900" height="1250" alt="{t["evening"]}"><img loading="lazy" src="@assets/photo-cafe.webp" width="900" height="1208" alt="{t["cafe"]}"></div></div></div></section>
     <section class="work" id="work" aria-labelledby="work-title"><div class="wrap">
       <div class="head"><h2 id="work-title">{t["workh"]}</h2><p>{t["workp"]}</p></div>
       <div class="profiles">
-        {profile(t["a"], "alena")}
-        {profile(t["k"], "kristina")}
+        {profile(t["a"], "alena", code)}
+        {profile(t["k"], "kristina", code)}
       </div>
     </div></section>
     {business(t)}
@@ -369,8 +389,7 @@ def page(code, path, ver):
     <section class="contact" id="contact" aria-labelledby="contact-title"><div class="wrap">
       <div><h2 id="contact-title">{t["conth"]}</h2><p>{t["contp"]}</p><p class="hint">{t["hint"]}</p></div>
       <div class="people">
-        {person(t, "alena")}
-        {person(t, "kristina")}
+        {people}
       </div>
     </div></section>
   </main>
