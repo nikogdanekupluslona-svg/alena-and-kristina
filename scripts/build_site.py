@@ -2,7 +2,7 @@
 es/ is a copy of the main page, so that links sent earlier keep working.
 Run from the site root: python3 scripts/build_site.py
 Edit texts in T, contacts in PEOPLE. An empty contact is not shown."""
-import hashlib, pathlib
+import hashlib, pathlib, re
 from html import escape
 from urllib.parse import quote
 
@@ -101,17 +101,18 @@ T["ru"] = dict(
   "Ещё я профессионально занималась танцами. 💃"],
   links=[("https://www.nbseconsulting.com/","NBSE Consulting"),("https://hot-head.ru/","HotHeads Band")]),
  homeh="Как мы живём",
- homep="Мы не курим, не пьём, ведём спокойный образ жизни, вечеринок не устраиваем. Аккуратно относимся к жилью и платим вовремя. В свободное время ходим по музеям и выставкам, встречаемся с друзьями.",
- home=[],
- freyah="Знакомьтесь, Фрея", freyalead="Это та малышка у нас на руках.",
- freyap="Мы взяли Фрею из приюта. Она весит всего 8 кг, очень милая, спокойная и воспитанная. Когда мы уходим, остаётся спокойной, не лает, не мешает соседям и не портит мебель.",
+ homep="Мы спокойные и аккуратные, любим свою работу и животных. В свободное время ходим по музеям и выставкам, гуляем, встречаемся с друзьями.",
+ home=[("Чистота и порядок","Регулярно убираем, следим за кухней и ванной и не забываем о мелочах, благодаря которым квартира остаётся в хорошем состоянии. Даже возим за собой свой робот-пылесос 🤖"),
+  ("Бережно к вашим вещам","Аккуратно обращаемся с мебелью, полами и техникой, соблюдаем правила ухода.")],
+ freyah="Знакомьтесь, Фрея", freyalead="Это малышка у нас на руках.",
+ freyap="Мы взяли Фрею из приюта. Она была запуганной и травмированной, а сейчас довольная, весёлая и упитанная собака, член нашей семьи.</p><p>Она очень маленькая, весит всего 8 кг, милая, спокойная и воспитанная. Когда мы уходим, остаётся спокойной: не лает, не мешает соседям и не портит мебель, просто спит, как старая бабка, на своей лежанке 👵 Ещё она совершенно ничем не пахнет — нам досталась единственная в мире собака вообще без запаха 🙂",
  freyaes=None,
  together="Мы втроём у моря, Фрея на руках",
  freyaalt="Фрея, наша небольшая чёрно-рыжая собака, на руках у ярко-синей двери",
  conth="Давайте договоримся о просмотре",
- contp="Будем рады посмотреть квартиру и познакомиться с вами. Звоните или пишите любой из нас по-русски или по-английски. Хотим въехать с 15 февраля, детали с удовольствием обсудим.",
- call="Позвонить: {n}, {p}", sms="SMS", hint="Кнопка WhatsApp открывает чат с готовым приветствием. Перед отправкой его можно изменить.",
- msg="Здравствуйте, {n}! Хочу поговорить об аренде квартиры.", voc=dict(alena="Алёна",kristina="Кристина"),
+ contp="Звоните или пишите любой из нас (говорим по-русски и по-английски, по-испански — пока с переводчиком).",
+ call="Позвонить: {n}, {p}", sms="SMS", hint="Кнопки <span class='onwide'>справа </span>WhatsApp и Telegram открывают чат с готовым приветствием. Перед отправкой его можно изменить.",
+ msg="¡Hola, {n}! Me gustaría hablar sobre el alquiler de un piso.", voc=dict(alena="Alena",kristina="Kristina"),
 )
 T["ca"] = dict(
  title="Alena i Kristina · Una llar a Espanya",
@@ -175,7 +176,7 @@ T["en"].update(
 T["ru"].update(
  sup="Фрея на сапборде, на руках, позади камыши",
  stageh="На сцене и на отраслевых событиях",
- stage=[('Выступление с микрофоном', '«Суровый Питерский Форум»'), ('Выступление у слайда', 'Конференция «Стачка»'), ('Полный зал во время выступления', '«Суровый Питерский Форум», зал'), ('Выступление у экрана форума', 'EFEA, Евразийский ивент-форум'), ('Группа из семи человек у пресс-волла', '«Суровый Питерский SMM»')],
+ stage=[('Выступление с микрофоном', '«Суровый Питерский Форум»'), ('Выступление у слайда', 'Конференция «Стачка»'), ('Полный зал во время выступления', '«Суровый Питерский Форум», зал'), ('Выступление у экрана форума', 'EFEA, Евразийский ивент-форум'), ('Группа из семи человек у пресс-волла', '«Суровый Питерский SMM», наша команда')],
  steps="С Фреей на руках на лестнице над городом", evening="Вечер в театре", cafe="Кофе с выпечкой в кафе",
  storyh="Двадцать лет вместе, теперь в Испании",
  story=["Мы вместе 20 лет и построили IT-бизнес в России. Теперь переехали в Испанию, чтобы жить здесь и развивать его здесь.",
@@ -188,6 +189,19 @@ T["ru"].update(
  clih="Некоторые наши клиенты", cli="ТВОЕ, ЦИАН, Туту, НИУ ВШЭ, Unisender, «Лакра», VitaMeal",
  awh="Награды «Рейтинга Рунета», 2026", awp="Наше агентство HotHeads Band среди агентств таргетированной рекламы России:",
  aw=[("20","20 место в общем рейтинге"),("3","3 место в коммерческом образовании"),("4","4 место в образовании")], awalt="Диплом «Рейтинга Рунета» 2026: ")
+# Blocks that only the Russian page has so far
+T["ru"].update(
+ stats=dict(h="Наше агентство HotHeads Band", items=[("2019", "год основания"), ("10", "сотрудников"), ("50", "клиентов")]),
+ reelsh="Наши рилсы", reelsmore=("https://www.instagram.com/alena.mumladze/reels/", "Все рилсы в Инстаграме Алёны"),
+ reels=[("team", "C-fGcQFIQvZ", "Команда мечты"), ("talk", "DUTp4JPjMHC", "Анекдот про сквозную аналитику"), ("portrait", "C5Yrw2CISp8", "Рилс Алёны"), ("tbilisi", "C5gVlE5IfLL", "Рилс Алёны")],
+ workimg=["work-keisi", "work-blog"],
+ # sources: new-retail.ru 05.2024, corp.cian.ru 2025, career.habr.com/companies/tutu, figures.hse.ru, unisender.com/ru/about, kommersant.ru/doc/6904890
+ clients=[("client-tvoe.svg", "ТВОЕ", "Сеть магазинов одежды: около 350 магазинов в России"), ("client-cian.svg", "Циан", "Сервис недвижимости: 20 млн посетителей в месяц"),
+  ("client-tutu.svg", "Туту", "Билеты и путешествия: около 40 млн посетителей в месяц"), ("client-hse.svg", "НИУ ВШЭ", "Университет: 62 тысячи студентов, кампусы в четырёх городах"),
+  ("client-unisender.svg", "Unisender", "Сервис рассылок: более 870 тысяч клиентов"), ("client-lakra.png", "Лакра", "Производитель красок: 65 тысяч тонн продукции в год"),
+  ("", "VitaMeal", "Российский производитель БАДов")],
+ awurl=["https://ratingruneta.ru/target/2026/", "https://ratingruneta.ru/target/2026/commercial-educational-services/", "https://ratingruneta.ru/target/2026/education-training/"],
+ nofoot=True)
 T["ca"].update(
  sup="La Freya a coll sobre una taula de pàdel surf, amb canyes al fons",
  stageh="A l’escenari i en esdeveniments del sector",
@@ -283,13 +297,28 @@ STAGE = [("forum", 900, 1081), ("stachka", 1000, 667), ("hall", 1000, 667), ("ef
 
 def business(t):
     ex = "".join(f'<a class="app" href="{u}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="@assets/{i}.webp" width="900" height="472" alt=""><h3>{n}</h3><p>{d}</p></a>' for i, u, n, d in t["ex"])
-    w = "".join(f'<div><h3>{a}</h3><p>{b}</p><div class="links"><a href="{u}" target="_blank" rel="noopener noreferrer">{l}</a></div></div>' for a, b, u, l in t["work2"])
+    imgs = t.get("workimg") or [""] * len(t["work2"])
+    pic = lambda i, u, l: f'<a href="{u}" target="_blank" rel="noopener noreferrer" aria-label="{l}"><img loading="lazy" src="@assets/{i}.webp" width="900" height="472" alt=""></a>' if i else ""
+    w = "".join(f'<div{" class=shot" if i else ""}>{pic(i, u, l)}<h3>{a}</h3><p>{b}</p><div class="links"><a href="{u}" target="_blank" rel="noopener noreferrer">{l}</a></div></div>' for (a, b, u, l), i in zip(t["work2"], imgs))
     aw = "".join(f'<li><img loading="lazy" src="@assets/award-2026-{n}.webp" width="420" height="595" alt="{t["awalt"]}{x}"><span>{x}</span></li>' for n, x in t["aw"])
+    if t.get("awurl"):
+        aw = "".join(x.replace("<li>", f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">').replace("</li>", "</a></li>") for x, u in zip(re.findall(r"<li>.*?</li>", aw), t["awurl"]))
+    cli = f'<p class="lead">{t["cli"]}</p>'
+    if t.get("clients"):
+        logo = lambda f, n: f'<img loading="lazy" src="@assets/{f}" alt="{n}">' if f else f"<b>{n}</b>"
+        cli = '<div class="clients">' + "".join(f'<div><span class="logo">{logo(f, n)}</span><p>{d}</p></div>' for f, n, d in t["clients"]) + "</div>"
+    stats = reels = ""
+    if t.get("stats"):
+        stats = f'<div class="stats"><h3>{t["stats"]["h"]}</h3><dl>' + "".join(f"<div><dt>{b}</dt><dd>{a}</dd></div>" for a, b in t["stats"]["items"]) + "</dl></div>"
+    if t.get("reels"):
+        u, l = t["reelsmore"]
+        reels = f'<div class="reels"><div class="reelsh"><h3>{t["reelsh"]}</h3><a href="{u}" target="_blank" rel="noopener noreferrer">{l}</a></div><div class="reel">' + "".join(
+            f'<a href="https://www.instagram.com/reel/{c}/" target="_blank" rel="noopener noreferrer" aria-label="{x}, Instagram"><img loading="lazy" src="@assets/reel-{i}.webp" width="600" height="800" alt=""><i aria-hidden="true"></i></a>' for i, c, x in t["reels"]) + "</div></div>"
     st = "".join(f'<figure><img loading="lazy" src="@assets/stage-{i}.webp" width="{w}" height="{h}" alt="{a}"><figcaption>{c}</figcaption></figure>' for (i, w, h), (a, c) in zip(STAGE, t["stage"]))
     return f'''<section class="biz" id="business" aria-labelledby="biz-title"><div class="wrap">
       <div class="head"><h2 id="biz-title">{t["bizh"]}</h2><p>{t["bizp"]}</p></div>
-      <div class="two">{ex}{w}</div>
-      <div class="proof"><div><h3>{t["clih"]}</h3><p class="lead">{t["cli"]}</p></div>
+      {stats}<div class="two">{ex}{reels}{w}</div>
+      <div class="proof"><div><h3>{t["clih"]}</h3>{cli}</div>
       <div><h3>{t["awh"]}</h3><p>{t["awp"]}</p><ul>{aw}</ul></div></div>
       <h3 class="stageh">{t["stageh"]}</h3><div class="stage">{st}</div>
     </div></section>'''
@@ -337,6 +366,7 @@ def page(code, path, ver):
     order = ("kristina", "alena") if code in KRISTINA_FIRST else ("alena", "kristina")
     people = "\n        ".join(person(t, k, code) for k in order)
     sub2 = f'<p class="sub">{t["sub"]}</p>\n      ' if t.get("sub") else ""
+    foot = "<span></span>" if t.get("nofoot") else f'<span class="names">{t["names"]}</span>'
     menu = MENU.get(code) or list(zip(("work", "home", "contact"), t["nav"]))
     nav = "".join(f'<a class="wide" href="#{i}">{x}</a>' for i, x in menu)
     about = ' id="about"' if code in MENU else ""
@@ -405,7 +435,7 @@ def page(code, path, ver):
       </div>
     </div></section>
   </main>
-  <footer class="wrap"><span class="names">{t["names"]}</span><a href="#top">{t["top"]}</a></footer>
+  <footer class="wrap">{foot}<a href="#top">{t["top"]}</a></footer>
 </body>
 </html>
 '''.replace("ИТ-", "ИТ\u2060-\u2060").replace("@assets/", up + "assets/").replace("@style.css", up + "style.css").replace("@glass.css", up + "glass.css")
