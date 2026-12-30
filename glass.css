@@ -16,10 +16,10 @@ body{background:#eef0f5}
 .soc a,.profile .soc a{border-radius:15px;background:linear-gradient(155deg,#fff,#ffffff8c 50%,#fff)}
 .soc a:hover,.profile .soc a:hover{background:linear-gradient(155deg,#fff,#ffffffb3 50%,#fff);color:var(--blue)}
 .sheet dl,.profile,.two>*,.proof>div,.person{border-radius:28px}
-.av{display:block;width:88px;height:88px;border-radius:18px;overflow:hidden}.person .av img{width:100%;height:100%;border-radius:0}.person .av.alena img{transform:scale(1.55);transform-origin:52% 14%}
+.av{display:block;width:112px;height:112px;border-radius:50%;overflow:hidden}.av img,.person .av img{display:block;width:100%;height:100%;border-radius:0}.profile .av{width:184px;height:184px;margin-bottom:22px}.person{grid-template-columns:112px 1fr}.person .av.alena img{transform:scale(1.55);transform-origin:52% 14%}
 .hero h1{font-size:clamp(36px,4.6vw,60px)}.sub{font-size:clamp(21px,2.1vw,27px);line-height:1.3;font-weight:600;letter-spacing:-.015em;color:var(--ink);margin-top:18px}.sub+.lead{margin-top:16px}
 .sheet dl>div+div{border-color:#c9d1e0}
 .family,.pair img,.stage img,.photos img{box-shadow:0 18px 38px -20px #2a3a5a80}
-@media(max-width:680px){.av{width:64px;height:64px;border-radius:14px}.btn{padding-inline:13px}.btn.ink{padding-inline:26px}}
+@media(max-width:680px){.av{width:76px;height:76px}.profile .av{width:152px;height:152px}.person{grid-template-columns:76px 1fr}.btn{padding-inline:13px}.btn.ink{padding-inline:26px}}
 @media(min-width:681px){.names,nav a{white-space:nowrap}}@media(min-width:681px) and (max-width:1040px){.mast{gap:16px}.names{font-size:18px}nav{gap:18px}.langs a{padding-inline:9px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.btn,.soc a{transition:none}}
