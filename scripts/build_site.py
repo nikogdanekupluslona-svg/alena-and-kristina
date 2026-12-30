@@ -20,7 +20,7 @@ HERO["ru"] = ("photo-together.jpg", 720, 1280, "family tall")
 # Languages with the liquid-glass look (glass.css)
 GLASS = ["ru"]
 # Contact photos taken from Telegram profiles, by language and person
-AVATARS = {"ru": {"alena": "avatar-alena.jpg", "kristina": "avatar-kristina.jpg"}}
+AVATARS = {"ru": {"alena": "avatar-alena-2.jpg", "kristina": "avatar-kristina.jpg"}}
 # Contacts shown only in some languages so far
 EXTRA = {"ru": {"kristina": dict(telegram="smmfedorova", socials=[
     ("Instagram", "https://www.instagram.com/fedorova.guru/"), ("Facebook", "https://www.facebook.com/kris.fedorova")])}}
@@ -204,13 +204,21 @@ T["ru"].update(
  # photo gallery: file, width, height, description. New photos go here.
  galleryh="Наши фото", galleryui=("Открыть фото крупно", "Закрыть", "Назад", "Вперёд"),
  gallery=[
+  ("photo-sunset.webp", 812, 1336, "Алёна и Кристина на скалах у моря на закате"),
   ("photo-theatre.webp", 1000, 1098, "Алёна и Кристина в театре"),
-  ("together-with-freya.jpeg", 900, 1600, "Алёна и Кристина с Фреей на улице старого города"),
-  ("photo-cafe.webp", 900, 1208, "Кофе с выпечкой в кафе"),
+  ("photo-beach.webp", 812, 1336, "Кристина с Фреей на пляже"),
+  ("photo-evening-walk.webp", 812, 1224, "Алёна и Кристина на вечерней прогулке"),
+  ("photo-flowers.webp", 812, 1324, "Кристина с букетом на балконе в Барселоне"),
+  ("photo-concert.webp", 812, 1336, "Алёна на концерте"),
   ("photo-seaside.webp", 484, 541, "Алёна и Кристина на набережной у моря"),
+  ("photo-cafe.webp", 900, 1208, "Кофе с выпечкой в кафе"),
+  ("photo-river.webp", 812, 1276, "Алёна на набережной"),
+  ("photo-sofa.webp", 812, 1336, "Кристина на диване"),
+  ("photo-forum-dress.webp", 812, 1238, "Алёна на «Суровом Питерском Форуме»"),
   ("photo-evening.webp", 900, 1250, "Вечер в театре"),
  ],
- freyamore=["Фрея сидит в розовом свитере и смотрит в камеру", "Фрея в синем костюме на прогулке среди цветов и пальм"],
+ cardpic={"kristina": ("dance.webp", 812, 740, "Кристина танцует, вокруг стоят зрители"), "alena": ("stage-stachka2.webp", 812, 609, "Алёна с микрофоном рассказывает об ошибках в рекламе в Telegram")},
+ freyamore=["Фрея сидит в розовом свитере и смотрит в камеру", "Фрея в синем костюме на прогулке среди цветов и пальм", "Фрея улыбается и смотрит в камеру", "Алёна и Кристина с Фреей на улице старого города"],
  nofoot=True)
 T["ca"].update(
  sup="La Freya a coll sobre una taula de pàdel surf, amb canyes al fons",
@@ -361,6 +369,9 @@ def profile(d, key, code):
     av = AVATARS.get(code, {}).get(key)
     if av:
         pic = f'<span class="av"><img loading="lazy" src="@assets/{av}" width="320" height="320" alt="{d["alt"]}"></span>'
+    if key in T[code].get("cardpic", {}):
+        f, w, h, a = T[code]["cardpic"][key]
+        ps += f'<img class="act" loading="lazy" src="@assets/{f}" width="{w}" height="{h}" alt="{a}">'
     return f'''<article class="profile" aria-labelledby="{key}-name">{pic}
         <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div>{socials(key, d["name"], code, True)}</article>'''
 
@@ -385,7 +396,8 @@ def page(code, path, ver):
       </div>'''
     if t.get("freyamore"):
         pics = [("photo-freya-portrait", 531, 722, t["freyamore"][0]), ("photo-freya-blue", 720, 1140, t["freyaalt"]), ("photo-freya-steps", 900, 1179, t["steps"]),
-                ("photo-freya-walk", 528, 704, t["freyamore"][1]), ("photo-sea", 720, 940, t["together"]), ("photo-freya-sup", 900, 1133, t["sup"])]
+                ("photo-freya-walk", 528, 704, t["freyamore"][1]), ("photo-sea", 720, 940, t["together"]), ("photo-freya-sup", 900, 1133, t["sup"]),
+                ("photo-freya-smile", 776, 916, t["freyamore"][2]), ("photo-old-town", 900, 1600, t["freyamore"][3])]
         photos = '<div class="photos six">' + "".join(f'<img loading="lazy" src="@assets/{f}.webp" width="{w}" height="{h}" alt="{a}">' for f, w, h, a in pics) + "</div>"
     pair = f'''<div class="pair"><img loading="lazy" src="@assets/photo-evening.webp" width="900" height="1250" alt="{t["evening"]}"><img loading="lazy" src="@assets/photo-cafe.webp" width="900" height="1208" alt="{t["cafe"]}"></div>'''
     gallery = ""
