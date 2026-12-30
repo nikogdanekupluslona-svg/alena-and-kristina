@@ -77,6 +77,7 @@ nav{display:flex;gap:26px}nav a{color:var(--ink);font-size:16px;padding-block:10
 
 .home{padding-block:96px}
 .home ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.home .head:last-child{margin-bottom:0}
 .home li{background:var(--gray);border-radius:var(--r);padding:28px}
 .home li p{margin-top:8px}
 
