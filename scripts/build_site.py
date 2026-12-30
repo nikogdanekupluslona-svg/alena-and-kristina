@@ -1,0 +1,302 @@
+"""Builds index.html (English), ru/index.html and ca/index.html from one template.
+Run from the site root: python3 scripts/build_site.py
+Edit texts in T, contacts in PEOPLE. An empty contact is not shown."""
+import hashlib, pathlib
+from html import escape
+from urllib.parse import quote
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASE = "https://chat-downloader.com/alena-and-kristina/"
+PEOPLE = {
+    "alena": dict(phone="+34 743 001 843", whatsapp=True, telegram="", instagram=""),
+    "kristina": dict(phone="+34 743 002 214", whatsapp=True, telegram="", instagram=""),
+}
+LANGS = [("en", "", "English"), ("ru", "ru/", "Русский"), ("ca", "ca/", "Català")]
+
+T = {}
+T["en"] = dict(
+ title="Alena & Kristina · A home in Spain",
+ desc="Meet Alena and Kristina: two established professionals with a high, stable income and a quiet, considerate approach to looking after a home in Spain.",
+ ogdesc="Our careers, our life at home, and how to get in touch. A personal introduction for prospective hosts.",
+ skip="Skip to introduction", names="Alena <i>&amp;</i> Kristina", top="Back to top",
+ navlabel="Main navigation", langlabel="Language", nav=["Our work", "At home", "Contact"],
+ h1="Your apartment, in careful hands",
+ lead="We’re Alena and Kristina. We’ve been together for 20 years, we run an IT business, and we’ve moved to Spain to make our life here. We’d love to rent a furnished apartment in or around Barcelona and look after it as if it were our own.",
+ cta="Arrange a viewing", meet="Meet Freya",
+ famalt="Alena and Kristina standing together by the sea",
+ sheet="Us at a glance",
+ facts=[("Who we are","A couple, together for 20 years, both 39"),("Income","High and stable, with proof on request"),("Work","IT company owner and IT analyst for a US company"),
+        ("Looking for","A furnished apartment in or around Barcelona"),("At home","No smoking, no drinking, no parties"),("Move-in","Flexible, whenever suits you")],
+ workh="Work you can rely on",
+ workp="Alena owns an IT company, and Kristina works as an IT analyst for a US company. We have a high, stable household income and are happy to provide proof of employment and income on request.",
+ a=dict(name="Alena", role="IT business owner, consultant, educator", alt="Portrait of Alena", ps=[
+  "I’m Alena Mumladze. I own an IT company and have at least 15 years of experience in digital marketing and business. I founded HotHeads Band, the digital agency I have led together with Kristina, and have advised major Russian and international brands.",
+  "I help business owners understand their results, improve their marketing and grow more systematically.",
+  "I have lectured at HSE University, Saint Petersburg State University, Netology and Skillbox, and I speak at industry conferences including SMM-Day, Prodexpo and Stachka."],
+  links=[("https://mumladze.ru/","Alena’s personal website"),("https://hot-head.ru/","HotHeads Band")]),
+ k=dict(name="Kristina", role="IT analyst, agency co-founder", alt="Portrait of Kristina", ps=[
+  "I’m Kristina Fedorova. I work as an IT analyst for NBSE Consulting, a US company that helps businesses connect their systems, improve their processes and make better use of their data.",
+  "I bring at least 15 years of experience in business, marketing consulting and agency leadership. I co-founded HotHeads Band and ran the agency together with Alena.",
+  "I also have a professional background in dance. At home, I value a calm, organised place to work and rest."],
+  links=[("https://www.nbseconsulting.com/","NBSE Consulting"),("https://hot-head.ru/","HotHeads Band")]),
+ homeh="How we’ll look after your home",
+ homep="We’re calm, tidy people who love our work and love animals. In our free time we go to museums and exhibitions and meet up with friends.",
+ home=[("Clean and organised","We clean regularly, keep the kitchen and bathroom tidy, and take care of the little everyday things that help a home stay in good condition."),
+  ("Careful with your property","We’re careful with furniture, floors and appliances, follow care instructions, and will let you know promptly if anything needs attention."),
+  ("Quiet by nature","We work during the day and sleep at night. We keep noise down and respect the building’s quiet hours."),
+  ("Easy on the neighbours","Neither of us smokes or drinks. We don’t host parties, and we follow the rules of the building.")],
+ freyah="Meet Freya", freyalead="She’s the little one looking up at us in the photo.",
+ freyap="We adopted Freya from a shelter. She weighs just 8 kg and is very sweet: gentle, quiet and well behaved at home. She stays calm when we go out, doesn’t bark or disturb the neighbours, and leaves the furniture alone. We make sure the apartment stays clean and well cared for.",
+ freyaes=("Os presentamos a Freya","Es la pequeña que nos mira en la foto. La adoptamos en una protectora. Pesa solo 8 kg y es muy tranquila, limpia y educada. Cuando salimos, se queda en casa sin ladrar ni molestar a los vecinos. No estropea los muebles y nosotras nos ocupamos de que el piso esté siempre limpio y cuidado."),
+ together="Alena and Kristina on a walk, with Freya sitting beside them and looking up",
+ freyaalt="Freya, our small black and tan dog, wearing her harness",
+ openfam="Open the full photo of the three of us", openfreya="Open Freya’s full photo",
+ conth="Let’s arrange a viewing",
+ contp="We’d love to see the apartment and meet you. Call or write to either of us in English or Russian. Our move-in date is flexible, and we’re happy to discuss the details of our stay.",
+ call="Call {n} at {p}", sms="SMS", hint="The WhatsApp button opens a chat with a short greeting already written. You can edit it before sending.",
+ msg="Hello {n}! I’ve seen your page and would like to talk to you about renting an apartment.", voc=dict(alena="Alena",kristina="Kristina"),
+)
+T["ru"] = dict(
+ title="Алёна и Кристина · Дом в Испании",
+ desc="Алёна и Кристина: две состоявшиеся специалистки с высоким стабильным доходом, которые бережно относятся к дому и ценят тишину.",
+ ogdesc="О нашей работе, о том, как мы живём, и как с нами связаться. Личное знакомство для владельцев жилья.",
+ skip="Перейти к знакомству", names="Алёна <i>и</i> Кристина", top="Наверх",
+ navlabel="Основная навигация", langlabel="Язык", nav=["Работа", "Дома", "Контакты"],
+ h1="Ваша квартира в&nbsp;бережных руках",
+ lead="Мы Алёна и Кристина. Мы вместе 20 лет, у нас ИТ-бизнес, и мы переехали в Испанию, чтобы здесь жить. Хотим снять квартиру с мебелью в Барселоне или рядом и заботиться о ней как о своей.",
+ cta="Договориться о просмотре", meet="Познакомиться с Фреей",
+ famalt="Алёна и Кристина стоят рядом у моря",
+ sheet="Коротко о нас",
+ facts=[("Кто мы","Пара, вместе 20 лет, обеим по 39"),("Доход","Высокий и стабильный, подтвердим по запросу"),("Работа","Владелица ИТ-компании и ИТ-аналитик в компании из США"),
+        ("Что ищем","Квартиру с мебелью в Барселоне или рядом"),("Дома","Не курим, не пьём, вечеринок не устраиваем"),("Заезд","Дата гибкая, подстроимся под вас")],
+ workh="Работа, на которую можно положиться",
+ workp="Алёна владеет ИТ-компанией, Кристина работает ИТ-аналитиком в американской компании. У нас высокий стабильный доход, и мы готовы по запросу подтвердить занятость и заработок.",
+ a=dict(name="Алёна", role="Владелица ИТ-бизнеса, консультант, преподаватель", alt="Портрет Алёны", ps=[
+  "Я Алёна Мумладзе. Владею ИТ-компанией и не менее 15 лет работаю в интернет-маркетинге и бизнесе. Основала диджитал-агентство HotHeads Band, которым мы руководили вместе с Кристиной, и консультировала крупные российские и международные бренды.",
+  "Помогаю владельцам бизнеса разбираться в результатах, улучшать маркетинг и расти системно.",
+  "Читала лекции в НИУ ВШЭ, СПбГУ, Нетологии и Skillbox, выступаю на отраслевых конференциях, среди них SMM-Day, «Продэкспо» и «Стачка»."],
+  links=[("https://mumladze.ru/","Личный сайт Алёны"),("https://hot-head.ru/","HotHeads Band")]),
+ k=dict(name="Кристина", role="ИТ-аналитик, сооснователь агентства", alt="Портрет Кристины", ps=[
+  "Я Кристина Федорова. Работаю ИТ-аналитиком в американской компании NBSE Consulting. Она помогает бизнесу связывать системы, улучшать процессы и лучше использовать данные.",
+  "За плечами не менее 15 лет опыта в бизнесе, маркетинговом консалтинге и управлении агентством. Я сооснователь HotHeads Band, мы вели агентство вместе с Алёной.",
+  "Ещё я профессионально занималась танцами. Дома ценю спокойствие и порядок, чтобы хорошо работалось и отдыхалось."],
+  links=[("https://www.nbseconsulting.com/","NBSE Consulting"),("https://hot-head.ru/","HotHeads Band")]),
+ homeh="Как мы будем заботиться о вашем доме",
+ homep="Мы спокойные и аккуратные, любим свою работу и животных. В свободное время ходим по музеям и выставкам, встречаемся с друзьями.",
+ home=[("Чистота и порядок","Регулярно убираем, следим за кухней и ванной и не забываем о мелочах, благодаря которым квартира остаётся в хорошем состоянии."),
+  ("Бережно к вашим вещам","Аккуратно обращаемся с мебелью, полами и техникой, соблюдаем правила ухода и сразу сообщим, если что-то потребует внимания."),
+  ("Тишина","Днём работаем, ночью спим. Не шумим и соблюдаем часы тишины."),
+  ("Соседям с нами легко","Мы обе не пьём и не курим, не устраиваем вечеринок и соблюдаем правила дома.")],
+ freyah="Знакомьтесь, Фрея", freyalead="Это та малышка, которая смотрит на нас на фото.",
+ freyap="Мы взяли Фрею из приюта. Она весит всего 8 кг, очень милая, спокойная и воспитанная. Когда мы уходим, остаётся спокойной, не лает, не мешает соседям и не портит мебель. А мы следим, чтобы в квартире всегда было чисто и ухоженно.",
+ freyaes=None,
+ together="Алёна и Кристина на прогулке, рядом сидит Фрея и смотрит на них",
+ freyaalt="Фрея, наша небольшая чёрно-рыжая собака в шлейке",
+ openfam="Открыть полное фото, где мы втроём", openfreya="Открыть полное фото Фреи",
+ conth="Давайте договоримся о просмотре",
+ contp="Будем рады посмотреть квартиру и познакомиться с вами. Звоните или пишите любой из нас по-русски или по-английски. Дата заезда гибкая, детали с удовольствием обсудим.",
+ call="Позвонить: {n}, {p}", sms="SMS", hint="Кнопка WhatsApp открывает чат с готовым приветствием. Перед отправкой его можно изменить.",
+ msg="Здравствуйте, {n}! Пишу с вашей страницы, хочу поговорить об аренде квартиры.", voc=dict(alena="Алёна",kristina="Кристина"),
+)
+T["ca"] = dict(
+ title="Alena i Kristina · Una llar a Espanya",
+ desc="Us presentem l’Alena i la Kristina: dues professionals consolidades, amb ingressos alts i estables, tranquil·les i curoses amb la casa on viuen.",
+ ogdesc="La nostra feina, la nostra vida a casa i com contactar amb nosaltres. Una presentació personal per a propietaris.",
+ skip="Ves a la presentació", names="Alena <i>i</i> Kristina", top="Torna a dalt",
+ navlabel="Navegació principal", langlabel="Idioma", nav=["La feina", "A casa", "Contacte"],
+ h1="El vostre pis, en bones mans",
+ lead="Som l’Alena i la Kristina. Fa 20 anys que estem juntes, tenim una empresa informàtica i ens hem mudat a Espanya per viure-hi. Ens agradaria llogar un pis moblat a Barcelona o als voltants i cuidar-lo com si fos nostre.",
+ cta="Concertem una visita", meet="Coneixeu la Freya",
+ famalt="L’Alena i la Kristina, juntes a la vora del mar",
+ sheet="Qui som, en poques paraules",
+ facts=[("Qui som","Una parella, juntes des de fa 20 anys, totes dues de 39"),("Ingressos","Alts i estables, amb justificants si ens els demaneu"),("Feina","Propietària d’una empresa informàtica i analista informàtica en una empresa dels EUA"),
+        ("Què busquem","Un pis moblat a Barcelona o als voltants"),("A casa","No fumem, no bevem i no fem festes"),("Entrada","Flexible, quan us vagi bé")],
+ workh="Una feina que dona confiança",
+ workp="L’Alena és propietària d’una empresa informàtica i la Kristina treballa com a analista informàtica per a una empresa dels Estats Units. Tenim uns ingressos alts i estables i, si ens ho demaneu, us facilitarem justificants de feina i d’ingressos.",
+ a=dict(name="Alena", role="Empresària informàtica, consultora i formadora", alt="Retrat de l’Alena", ps=[
+  "Soc l’Alena Mumladze. Tinc una empresa informàtica i com a mínim 15 anys d’experiència en màrqueting digital i negocis. Vaig fundar HotHeads Band, l’agència digital que he dirigit amb la Kristina, i he assessorat grans marques russes i internacionals.",
+  "Ajudo empresaris a entendre els seus resultats, millorar el màrqueting i créixer de manera més sistemàtica.",
+  "He fet classes a la Universitat HSE, a la Universitat Estatal de Sant Petersburg, a Netology i a Skillbox, i participo com a ponent en congressos del sector com SMM-Day, Prodexpo i Stachka."],
+  links=[("https://mumladze.ru/","Web personal de l’Alena"),("https://hot-head.ru/","HotHeads Band")]),
+ k=dict(name="Kristina", role="Analista informàtica i cofundadora d’una agència", alt="Retrat de la Kristina", ps=[
+  "Soc la Kristina Fedorova. Treballo com a analista informàtica a NBSE Consulting, una empresa dels Estats Units que ajuda altres empreses a connectar els seus sistemes, millorar els processos i aprofitar millor les dades.",
+  "Tinc com a mínim 15 anys d’experiència en negocis, consultoria de màrqueting i direcció d’agències. Soc cofundadora de HotHeads Band, que vaig dirigir amb l’Alena.",
+  "També tinc formació professional en dansa. A casa valoro la calma i l’ordre, tant per treballar com per descansar."],
+  links=[("https://www.nbseconsulting.com/","NBSE Consulting"),("https://hot-head.ru/","HotHeads Band")]),
+ homeh="Com cuidarem casa vostra",
+ homep="Som tranquil·les i endreçades, ens agrada la nostra feina i estimem els animals. En el temps lliure anem a museus i exposicions i quedem amb els amics.",
+ home=[("Neta i endreçada","Netegem sovint, mantenim la cuina i el bany en ordre i estem pendents dels petits detalls que conserven bé un pis."),
+  ("Cura amb les vostres coses","Tractem amb cura els mobles, el terra i els electrodomèstics, seguim les instruccions i us avisarem de seguida si cal revisar res."),
+  ("Tranquil·les de mena","De dia treballem i de nit dormim. No fem soroll i respectem les hores de descans."),
+  ("Bones veïnes","Cap de les dues no fuma ni beu. No fem festes i respectem les normes de la comunitat.")],
+ freyah="Us presentem la Freya", freyalead="És la petita que ens mira a la foto.",
+ freyap="Vam adoptar la Freya en una protectora. Només pesa 8 kg i és molt dolça, tranquil·la i ben educada. Quan sortim, es queda a casa sense bordar ni molestar els veïns, i no fa malbé els mobles. Nosaltres ens encarreguem que el pis estigui sempre net i ben cuidat.",
+ freyaes=None,
+ together="L’Alena i la Kristina passejant, amb la Freya asseguda al costat mirant-les",
+ freyaalt="La Freya, la nostra gosseta negra i marró, amb l’arnès",
+ openfam="Obre la foto sencera de totes tres", openfreya="Obre la foto sencera de la Freya",
+ conth="Quedem per veure el pis?",
+ contp="Ens encantaria veure el pis i conèixer-vos. Truqueu o escriviu a qualsevol de les dues en anglès o en rus. La data d’entrada és flexible i podem parlar de tots els detalls de l’estada.",
+ call="Truca a {n}: {p}", sms="SMS", hint="El botó de WhatsApp obre un xat amb una salutació ja escrita. La podeu canviar abans d’enviar-la.",
+ msg="Hola, {n}! He vist la vostra pàgina i m’agradaria parlar amb vosaltres sobre el lloguer d’un pis.", voc=dict(alena="Alena",kristina="Kristina"),
+)
+
+# Our story and business. Sources: Alena's own words, hot-head.ru (clients, awards, cases), wildfire-map.org, chat-downloader.com
+T["en"].update(
+ storyh="Twenty years together, now in Spain",
+ story=["We’ve been together for 20 years and built our IT business in Russia. Now we’ve moved to Spain to live here and grow it here.",
+  "We also work with the US: Kristina is an IT analyst for an American company."],
+ bizh="What we do", bizp="We make apps and content, bring companies traffic and run their advertising. Here are a few examples.",
+ ex=[("app-wildfire","https://wildfire-map.org/","US Wildfire Tracker","An app and website with a live map of wildfires in the United States."),
+  ("app-pik","https://chat-downloader.com/","Pik","A Chrome extension that saves Claude chats and projects as files.")],
+ work2=[("Advertising and traffic","Campaigns for shops, universities, hotels and theatres, with the results published as case studies.","https://hot-head.ru/keisi","See our case studies"),
+  ("Content","Articles and search promotion, including a blog on marketing and AI.","https://hot-head.ru/blog","Read our blog")],
+ clih="Some of our clients", cli="TVOE, CIAN, Tutu, HSE University, Unisender, Lakra, VitaMeal",
+ awh="Runet Rating awards, 2026", awp="Our agency HotHeads Band in Russia’s ranking of targeted advertising agencies:",
+ aw=[("20","20th overall"),("3","3rd in commercial education"),("4","4th in education")], awalt="Runet Rating 2026 diploma: ")
+T["ru"].update(
+ storyh="Двадцать лет вместе, теперь в Испании",
+ story=["Мы вместе 20 лет и построили ИТ-бизнес в России. Теперь переехали в Испанию, чтобы жить здесь и развивать его здесь.",
+  "Работаем и с США: Кристина ИТ-аналитик в американской компании."],
+ bizh="Чем мы занимаемся", bizp="Делаем приложения и контент, приводим компаниям трафик и ведём рекламу. Вот несколько примеров.",
+ ex=[("app-wildfire","https://wildfire-map.org/","US Wildfire Tracker","Приложение и сайт с живой картой лесных пожаров в США."),
+  ("app-pik","https://chat-downloader.com/","Pik","Расширение для Chrome, которое сохраняет чаты и проекты Claude в файлы.")],
+ work2=[("Реклама и трафик","Кампании для магазинов, вузов, отелей и театров. Результаты опубликованы в кейсах.","https://hot-head.ru/keisi","Посмотреть кейсы"),
+  ("Контент","Статьи и продвижение в поиске, в том числе блог о маркетинге и ИИ.","https://hot-head.ru/blog","Читать блог")],
+ clih="Некоторые наши клиенты", cli="ТВОЕ, ЦИАН, Туту, НИУ ВШЭ, Unisender, «Лакра», VitaMeal",
+ awh="Награды «Рейтинга Рунета», 2026", awp="Наше агентство HotHeads Band среди агентств таргетированной рекламы России:",
+ aw=[("20","20 место в общем рейтинге"),("3","3 место в коммерческом образовании"),("4","4 место в образовании")], awalt="Диплом «Рейтинга Рунета» 2026: ")
+T["ca"].update(
+ storyh="Vint anys juntes, ara a Espanya",
+ story=["Fa 20 anys que estem juntes i vam crear la nostra empresa informàtica a Rússia. Ara ens hem mudat a Espanya per viure-hi i fer-la créixer aquí.",
+  "També treballem amb els Estats Units: la Kristina és analista informàtica en una empresa nord-americana."],
+ bizh="A què ens dediquem", bizp="Fem aplicacions i continguts, portem trànsit a les empreses i en gestionem la publicitat. Aquí en teniu alguns exemples.",
+ ex=[("app-wildfire","https://wildfire-map.org/","US Wildfire Tracker","Una aplicació i un web amb un mapa en directe dels incendis forestals als Estats Units."),
+  ("app-pik","https://chat-downloader.com/","Pik","Una extensió de Chrome que desa els xats i projectes de Claude en fitxers.")],
+ work2=[("Publicitat i trànsit","Campanyes per a botigues, universitats, hotels i teatres, amb els resultats publicats com a casos d’èxit.","https://hot-head.ru/keisi","Mireu els casos"),
+  ("Continguts","Articles i posicionament en cercadors, inclòs un blog sobre màrqueting i IA.","https://hot-head.ru/blog","Llegiu el blog")],
+ clih="Alguns dels nostres clients", cli="TVOE, CIAN, Tutu, Universitat HSE, Unisender, Lakra, VitaMeal",
+ awh="Premis Runet Rating 2026", awp="La nostra agència HotHeads Band en el rànquing d’agències de publicitat segmentada de Rússia:",
+ aw=[("20","20è lloc general"),("3","3r lloc en formació comercial"),("4","4t lloc en educació")], awalt="Diploma Runet Rating 2026: ")
+
+def business(t):
+    ex = "".join(f'<a class="app" href="{u}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="@assets/{i}.webp" width="900" height="472" alt=""><h3>{n}</h3><p>{d}</p></a>' for i, u, n, d in t["ex"])
+    w = "".join(f'<div><h3>{a}</h3><p>{b}</p><div class="links"><a href="{u}" target="_blank" rel="noopener noreferrer">{l}</a></div></div>' for a, b, u, l in t["work2"])
+    aw = "".join(f'<li><img loading="lazy" src="@assets/award-2026-{n}.webp" width="420" height="595" alt="{t["awalt"]}{x}"><span>{x}</span></li>' for n, x in t["aw"])
+    return f'''<section class="biz" id="business" aria-labelledby="biz-title"><div class="wrap">
+      <div class="head"><h2 id="biz-title">{t["bizh"]}</h2><p>{t["bizp"]}</p></div>
+      <div class="two">{ex}{w}</div>
+      <div class="proof"><div><h3>{t["clih"]}</h3><p class="lead">{t["cli"]}</p></div>
+      <div><h3>{t["awh"]}</h3><p>{t["awp"]}</p><ul>{aw}</ul></div></div>
+    </div></section>'''
+
+def person(t, key):
+    c, n = PEOPLE[key], t["a" if key == "alena" else "k"]["name"]
+    tel = c["phone"].replace(" ", "")
+    msg = quote(t["msg"].format(n=t["voc"][key]))
+    b = []
+    if c["whatsapp"]:
+        b.append(f'<a class="btn wa" href="https://wa.me/{tel[1:]}?text={msg}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp: {n}">WhatsApp</a>')
+    if c["telegram"]:
+        b.append(f'<a class="btn line" href="https://t.me/{c["telegram"]}?text={msg}" target="_blank" rel="noopener noreferrer" aria-label="Telegram: {n}">Telegram</a>')
+    if c["instagram"]:
+        b.append(f'<a class="btn line" href="https://www.instagram.com/{c["instagram"]}/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: {n}">Instagram</a>')
+    b.append(f'<a class="btn line" href="sms:{tel}" aria-label="SMS: {n}">{t["sms"]}</a>')
+    call = escape(t["call"].format(n=n, p=c["phone"]))
+    img = "alena" if key == "alena" else "kristina"
+    return f'''<div class="person"><img loading="lazy" src="@assets/{img}.webp" width="96" height="96" alt=""><div>
+          <h3>{n}</h3><a class="phone" href="tel:{tel}" aria-label="{call}">{c["phone"]}</a>
+          <div class="btns">{"".join(b)}</div></div></div>'''
+
+def profile(d, key):
+    size = 'width="670" height="619"' if key == "alena" else 'width="351" height="324"'
+    ps = "".join(f"<p>{p}</p>" for p in d["ps"])
+    ls = "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{x}</a>' for u, x in d["links"])
+    return f'''<article class="profile" aria-labelledby="{key}-name"><img loading="lazy" src="@assets/{key}.webp" {size} alt="{d["alt"]}">
+        <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div></article>'''
+
+def page(code, path, ver):
+    t = T[code]; up = "../" if path else ""
+    alts = "".join(f'<link rel="alternate" hreflang="{c}" href="{BASE}{p}">\n  ' for c, p, _ in LANGS)
+    langs = "".join(f'<a href="{up}{p or "./"}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == code else ""} aria-label="{n}">{c.upper()}</a>' for c, p, n in LANGS)
+    facts = [f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["facts"]]
+    facts.insert(1, '<div class="orn o1" aria-hidden="true"></div>'); facts.insert(6, '<div class="orn o2" aria-hidden="true"></div>')
+    facts = "".join(facts)
+    home = "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in t["home"])
+    es = f'<div class="es" lang="es"><h3>{t["freyaes"][0]}</h3><p>{t["freyaes"][1]}</p></div>' if t["freyaes"] else ""
+    sub = "cyrillic" if code == "ru" else "latin"
+    return f'''<!doctype html>
+<html lang="{code}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6c453">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="{escape(t["desc"])}">
+  <meta property="og:title" content="{escape(t["title"])}">
+  <meta property="og:description" content="{escape(t["ogdesc"])}">
+  <meta property="og:image" content="{BASE}assets/family.webp">
+  <title>{escape(t["title"])}</title>
+  {alts}<link rel="icon" href="@assets/family.webp">
+  <link rel="preload" href="@assets/fonts/dela-gothic-one-{sub}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="@style.css?v={ver}">
+</head>
+<body id="top">
+  <a class="skip" href="#intro">{t["skip"]}</a>
+  <div class="sun">
+  <header class="mast wrap">
+    <a class="names" href="#top">{t["names"]}</a>
+    <nav aria-label="{t["navlabel"]}"><a class="wide" href="#work">{t["nav"][0]}</a><a class="wide" href="#home">{t["nav"][1]}</a><a class="wide" href="#contact">{t["nav"][2]}</a></nav>
+    <div class="langs" role="group" aria-label="{t["langlabel"]}">{langs}</div>
+  </header>
+  <section class="hero wrap" id="intro" aria-labelledby="hero-title">
+    <div><h1 id="hero-title">{t["h1"]}</h1>
+      <p class="lead">{t["lead"]}</p>
+      <div class="actions"><a class="btn ink" href="#contact">{t["cta"]}</a><a class="more" href="#freya">{t["meet"]}</a></div></div>
+    <div class="arch"><img class="family" src="@assets/family.webp" width="484" height="545" alt="{t["famalt"]}" fetchpriority="high"></div>
+  </section>
+  </div>
+  <div class="tiles" aria-hidden="true"></div>
+  <main>
+    <section class="wrap sheet" aria-labelledby="sheet-title"><h2 id="sheet-title">{t["sheet"]}</h2><dl>{facts}</dl>
+      <div class="story"><h2>{t["storyh"]}</h2><div>{"".join(f"<p>{x}</p>" for x in t["story"])}</div></div></section>
+    <section class="work" id="work" aria-labelledby="work-title"><div class="wrap">
+      <div class="head"><h2 id="work-title">{t["workh"]}</h2><p>{t["workp"]}</p></div>
+      <div class="profiles">
+        {profile(t["a"], "alena")}
+        {profile(t["k"], "kristina")}
+      </div>
+    </div></section>
+    {business(t)}
+    <section class="home" id="home" aria-labelledby="home-title"><div class="wrap">
+      <div class="head"><h2 id="home-title">{t["homeh"]}</h2><p>{t["homep"]}</p></div>
+      <ul>{home}</ul>
+    </div></section>
+    <section class="freya wrap" id="freya" aria-labelledby="freya-title">
+      <div class="freya-copy"><h2 id="freya-title">{t["freyah"]}</h2><p class="lead">{t["freyalead"]}</p><p>{t["freyap"]}</p>{es}</div>
+      <div class="photos">
+        <a href="@assets/together-with-freya.jpeg" target="_blank" rel="noopener" aria-label="{t["openfam"]}"><img class="tall" loading="lazy" src="@assets/together-with-freya.jpeg" width="900" height="1600" alt="{t["together"]}"></a>
+        <a class="dog" href="@assets/freya.jpeg" target="_blank" rel="noopener" aria-label="{t["openfreya"]}"><img loading="lazy" src="@assets/freya.jpeg" width="900" height="1600" alt="{t["freyaalt"]}"></a>
+      </div>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title"><div class="wrap">
+      <div><h2 id="contact-title">{t["conth"]}</h2><p>{t["contp"]}</p><p class="hint">{t["hint"]}</p></div>
+      <div class="people">
+        {person(t, "alena")}
+        {person(t, "kristina")}
+      </div>
+    </div></section>
+  </main>
+  <div class="tiles" aria-hidden="true"></div>
+  <footer class="wrap"><span class="names">{t["names"]}</span><a href="#top">{t["top"]}</a></footer>
+</body>
+</html>
+'''.replace("ИТ-", "ИТ\u2060-\u2060").replace("@assets/", up + "assets/").replace("@style.css", up + "style.css")
+
+if __name__ == "__main__":
+    ver = hashlib.sha1((ROOT / "style.css").read_bytes()).hexdigest()[:7]
+    for code, path, _ in LANGS:
+        out = ROOT / path / "index.html"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(page(code, path, ver), encoding="utf-8")
+        print(out.relative_to(ROOT))
