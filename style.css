@@ -23,9 +23,9 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-
 .names{font-size:19px;font-weight:700;letter-spacing:-.015em;color:var(--ink);margin-right:auto;white-space:nowrap}
 .names i{font-style:normal}
 nav{display:flex;gap:26px}nav a{color:var(--ink);font-size:16px;padding-block:10px}
-.langs{display:flex;background:#ececf0;border-radius:10px;padding:3px}
-.langs a{color:var(--ink);font-weight:500;font-size:15px;line-height:1;padding:12px 13px;border-radius:8px}
-.langs a[aria-current]{background:#fff;font-weight:600;box-shadow:0 1px 4px #00000024}
+.langs{display:flex;background:#e4e4ea;border-radius:13px;padding:4px}
+.langs a{color:var(--ink);font-weight:600;font-size:16px;line-height:1;padding:13px 15px;border-radius:10px;text-align:center}
+.langs a:hover{background:#fff;text-decoration:none}.langs a[aria-current]{background:var(--blue);color:#fff}
 
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;padding-block:44px 88px}
 .hero .lead{margin-top:22px;color:var(--text)}
@@ -105,11 +105,11 @@ nav{display:flex;gap:26px}nav a{color:var(--ink);font-size:16px;padding-block:10
 footer{display:flex;align-items:center;justify-content:space-between;padding-block:26px}footer a{padding-block:10px}
 
 @media(max-width:900px){
- .hero{gap:32px}.story,.proof,.contact>.wrap,.freya{grid-template-columns:1fr}.contact>.wrap,.freya{gap:40px}
+ nav{display:none}.hero{gap:32px}.story,.proof,.contact>.wrap,.freya{grid-template-columns:1fr}.contact>.wrap,.freya{gap:40px}
 }
 @media(max-width:680px){
  .wrap{width:calc(100% - 40px)}
- nav{display:none}.mast{gap:12px;padding-block:12px}.names{font-size:16px}.langs a{padding:12px 9px;font-size:14px}
+ nav{display:none}.mast{flex-direction:column;align-items:stretch;gap:12px;padding-block:14px}.names{font-size:19px}.langs a{flex:1 1 auto;padding:15px 4px;font-size:15px}
  .hero{grid-template-columns:1fr;padding-block:24px 56px}.hero .lead{margin-top:16px}.actions{margin-top:24px}
  .family{border-radius:24px}
  .sheet,.work,.biz,.home,.contact{padding-block:60px}.freya{padding-bottom:60px}

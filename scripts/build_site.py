@@ -1,4 +1,5 @@
-"""Builds index.html (English) and the es, ca and ru versions from one template.
+"""Builds index.html (Spanish, the main page), ca, en and ru from one template.
+es/ is a copy of the main page, so that links sent earlier keep working.
 Run from the site root: python3 scripts/build_site.py
 Edit texts in T, contacts in PEOPLE. An empty contact is not shown."""
 import hashlib, pathlib
@@ -13,7 +14,7 @@ PEOPLE = {
         ("LinkedIn", "https://www.linkedin.com/in/alenamumladze/"), ("YouTube", "https://www.youtube.com/@alena_mumladze")]),
     "kristina": dict(phone="+34 743 002 214", whatsapp=True, telegram="", socials=[]),
 }
-LANGS = [("en", "", "English"), ("es", "es/", "Español"), ("ca", "ca/", "Català"), ("ru", "ru/", "Русский")]
+LANGS = [("es", "", "Español"), ("ca", "ca/", "Català"), ("en", "en/", "English"), ("ru", "ru/", "Русский")]
 
 T = {}
 T["en"] = dict(
@@ -299,7 +300,7 @@ def profile(d, key):
 def page(code, path, ver):
     t = T[code]; up = "../" if path else ""
     alts = "".join(f'<link rel="alternate" hreflang="{c}" href="{BASE}{p}">\n  ' for c, p, _ in LANGS)
-    langs = "".join(f'<a href="{up}{p or "./"}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == code else ""} aria-label="{n}">{c.upper()}</a>' for c, p, n in LANGS)
+    langs = "".join(f'<a href="{up}{p or "./"}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == code else ""}>{n}</a>' for c, p, n in LANGS)
     facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["facts"])
     home = "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in t["home"])
     es = f'<div class="es" lang="es"><h3>{t["freyaes"][0]}</h3><p>{t["freyaes"][1]}</p></div>' if t["freyaes"] else ""
@@ -373,7 +374,7 @@ def page(code, path, ver):
 
 if __name__ == "__main__":
     ver = hashlib.sha1((ROOT / "style.css").read_bytes()).hexdigest()[:7]
-    for code, path, _ in LANGS:
+    for code, path, _ in LANGS + [("es", "es/", "")]:
         out = ROOT / path / "index.html"
         out.parent.mkdir(exist_ok=True)
         out.write_text(page(code, path, ver), encoding="utf-8")
