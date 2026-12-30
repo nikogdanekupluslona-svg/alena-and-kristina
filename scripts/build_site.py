@@ -217,8 +217,11 @@ T["ru"].update(
   ("photo-forum-dress.webp", 812, 1238, "Алёна на «Суровом Питерском Форуме»"),
   ("photo-evening.webp", 900, 1250, "Вечер в театре"),
  ],
- cardpic={"kristina": ("dance.webp", 812, 740, "Кристина танцует, вокруг стоят зрители"), "alena": ("stage-stachka2.webp", 812, 609, "Алёна с микрофоном рассказывает об ошибках в рекламе в Telegram")},
- freyamore=["Фрея сидит в розовом свитере и смотрит в камеру", "Фрея в синем костюме на прогулке среди цветов и пальм", "Фрея улыбается и смотрит в камеру", "Алёна и Кристина с Фреей на улице старого города"],
+ # preview picture, width, height, description, video, video button label
+ cardpic={"kristina": ("dance.webp", 812, 740, "Кристина танцует, вокруг стоят зрители", "dance.mp4", "Смотреть видео: Кристина танцует"),
+  "alena": ("stage-stachka2.webp", 812, 609, "Алёна с микрофоном рассказывает об ошибках в рекламе в Telegram", "talk.mp4", "Смотреть видео: Алёна выступает на «Стачке»")},
+ comic=dict(h="Что же насчёт шерсти...", pic=("comic.webp", 650, 974, "Комикс «Операция „Шубка“»: пушистая собачка ищет дом, её берут, а шубки почти нет. «Главное очаровать, а пушистость дело наживное»", "comic.mp4", "Оживить комикс про Фрею")),
+ freyamore=["Фрея сидит в розовом свитере и смотрит в камеру", "Фрея в синем костюме на прогулке среди цветов и пальм", "Фрея улыбается и смотрит в камеру", "Алёна и Кристина с Фреей на улице старого города", "Фрея с высунутым языком на диванчике в торговом центре, надпись на фото: «Одна тут отдыхаешь?»"],
  nofoot=True)
 T["ca"].update(
  sup="La Freya a coll sobre una taula de pàdel surf, amb canyes al fons",
@@ -361,6 +364,15 @@ def person(t, key, code):
           <h3>{n}</h3><a class="phone" href="tel:{tel}" aria-label="{call}">{c["phone"]}</a>
           <div class="btns">{"".join(b)}</div>{soc}</div></div>'''
 
+def video(f, w, h, a, v, label, cls):
+    return f'''<button type="button" class="vid {cls}" data-v="@assets/{v}" aria-label="{label}"><img loading="lazy" src="@assets/{f}" width="{w}" height="{h}" alt="{a}"><i aria-hidden="true"></i></button>'''
+
+VBOX = '''
+      <dialog class="box vbox" aria-label="Видео"><video controls playsinline></video><button type="button" class="x" aria-label="Закрыть"></button></dialog>
+      <script>(function(){var d=document.querySelector(".vbox"),v=d.querySelector("video");
+      document.querySelectorAll(".vid").forEach(function(e){e.addEventListener("click",function(){v.src=e.dataset.v;v.loop=e.classList.contains("comic");d.showModal();document.documentElement.style.overflow="hidden";v.play().catch(function(){})})});
+      d.addEventListener("close",function(){v.pause();v.removeAttribute("src");v.load();document.documentElement.style.overflow=""});d.querySelector(".x").addEventListener("click",function(){d.close()});d.addEventListener("click",function(e){if(e.target===d)d.close()})})()</script>'''
+
 def profile(d, key, code):
     size = 'width="670" height="619"' if key == "alena" else 'width="351" height="324"'
     ps = "".join(f"<p>{p}</p>" for p in d["ps"])
@@ -370,8 +382,7 @@ def profile(d, key, code):
     if av:
         pic = f'<span class="av"><img loading="lazy" src="@assets/{av}" width="320" height="320" alt="{d["alt"]}"></span>'
     if key in T[code].get("cardpic", {}):
-        f, w, h, a = T[code]["cardpic"][key]
-        ps += f'<img class="act" loading="lazy" src="@assets/{f}" width="{w}" height="{h}" alt="{a}">'
+        ps += video(*T[code]["cardpic"][key], "act")
     return f'''<article class="profile" aria-labelledby="{key}-name">{pic}
         <h3 id="{key}-name">{d["name"]}</h3><p class="role">{d["role"]}</p>{ps}<div class="links">{ls}</div>{socials(key, d["name"], code, True)}</article>'''
 
@@ -394,8 +405,12 @@ def page(code, path, ver):
         <div><img loading="lazy" src="@assets/photo-freya-steps.webp" width="900" height="1179" alt="{t["steps"]}">
         <img class="tall" loading="lazy" src="@assets/photo-freya-sup.webp" width="900" height="1133" alt="{t["sup"]}"></div>
       </div>'''
+    comic = vbox = ""
+    if t.get("comic"):
+        comic = f'''<div class="fur"><h3>{t["comic"]["h"]}</h3>{video(*t["comic"]["pic"], "comic")}</div>'''
+        vbox = VBOX
     if t.get("freyamore"):
-        pics = [("photo-freya-portrait", 531, 722, t["freyamore"][0]), ("photo-freya-blue", 720, 1140, t["freyaalt"]), ("photo-freya-steps", 900, 1179, t["steps"]),
+        pics = [("photo-freya-alone", 1080, 1440, t["freyamore"][4]), ("photo-freya-portrait", 531, 722, t["freyamore"][0]), ("photo-freya-blue", 720, 1140, t["freyaalt"]), ("photo-freya-steps", 900, 1179, t["steps"]),
                 ("photo-freya-walk", 528, 704, t["freyamore"][1]), ("photo-sea", 720, 940, t["together"]), ("photo-freya-sup", 900, 1133, t["sup"]),
                 ("photo-freya-smile", 776, 916, t["freyamore"][2]), ("photo-old-town", 900, 1600, t["freyamore"][3])]
         photos = '<div class="photos six">' + "".join(f'<img loading="lazy" src="@assets/{f}.webp" width="{w}" height="{h}" alt="{a}">' for f, w, h, a in pics) + "</div>"
@@ -467,8 +482,8 @@ def page(code, path, ver):
       {home}
     </div></section>
     <section class="freya wrap" id="freya" aria-labelledby="freya-title">
-      <div class="freya-copy"><h2 id="freya-title">{t["freyah"]}</h2><p class="lead">{t["freyalead"]}</p><p>{t["freyap"]}</p>{es}</div>
-      {photos}
+      <div class="freya-copy"><h2 id="freya-title">{t["freyah"]}</h2><p class="lead">{t["freyalead"]}</p><p>{t["freyap"]}</p>{es}</div>{comic}
+      {photos}{vbox}
     </section>
     <section class="contact" id="contact" aria-labelledby="contact-title"><div class="wrap">
       <div><h2 id="contact-title">{t["conth"]}</h2><p>{t["contp"]}</p><p class="hint">{t["hint"]}</p></div>
