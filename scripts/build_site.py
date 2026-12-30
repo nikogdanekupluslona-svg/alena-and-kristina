@@ -8,8 +8,10 @@ from urllib.parse import quote
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://chat-downloader.com/alena-and-kristina/"
 PEOPLE = {
-    "alena": dict(phone="+34 743 001 843", whatsapp=True, telegram="", instagram=""),
-    "kristina": dict(phone="+34 743 002 214", whatsapp=True, telegram="", instagram=""),
+    "alena": dict(phone="+34 743 001 843", whatsapp=True, telegram="amumladze", socials=[  # from mumladze.ru/contacts
+        ("Instagram", "https://www.instagram.com/alena.mumladze/"), ("Facebook", "https://www.facebook.com/alena.mumladze"),
+        ("LinkedIn", "https://www.linkedin.com/in/alenamumladze/"), ("YouTube", "https://www.youtube.com/@alena_mumladze")]),
+    "kristina": dict(phone="+34 743 002 214", whatsapp=True, telegram="", socials=[]),
 }
 LANGS = [("en", "", "English"), ("ru", "ru/", "Русский"), ("ca", "ca/", "Català")]
 
@@ -23,7 +25,7 @@ T["en"] = dict(
  h1="Your apartment, in careful hands",
  lead="We’re Alena and Kristina. We’ve been together for 20 years, we run an IT business, and we’ve moved to Spain to make our life here. We’d love to rent a furnished apartment in or around Barcelona and look after it as if it were our own.",
  cta="Arrange a viewing", meet="Meet Freya",
- famalt="Alena and Kristina standing together by the sea",
+ famalt="Alena and Kristina smiling in their seats at a theatre",
  sheet="Us at a glance",
  facts=[("Who we are","A couple, together for 20 years, both 39"),("Income","High and stable, with proof on request"),("Work","IT company owner and IT analyst for a US company"),
         ("Looking for","A furnished apartment in or around Barcelona"),("At home","No smoking, no drinking, no parties"),("Move-in","Flexible, whenever suits you")],
@@ -45,12 +47,11 @@ T["en"] = dict(
   ("Careful with your property","We’re careful with furniture, floors and appliances, follow care instructions, and will let you know promptly if anything needs attention."),
   ("Quiet by nature","We work during the day and sleep at night. We keep noise down and respect the building’s quiet hours."),
   ("Easy on the neighbours","Neither of us smokes or drinks. We don’t host parties, and we follow the rules of the building.")],
- freyah="Meet Freya", freyalead="She’s the little one looking up at us in the photo.",
+ freyah="Meet Freya", freyalead="She’s the little one in our arms.",
  freyap="We adopted Freya from a shelter. She weighs just 8 kg and is very sweet: gentle, quiet and well behaved at home. She stays calm when we go out, doesn’t bark or disturb the neighbours, and leaves the furniture alone. We make sure the apartment stays clean and well cared for.",
- freyaes=("Os presentamos a Freya","Es la pequeña que nos mira en la foto. La adoptamos en una protectora. Pesa solo 8 kg y es muy tranquila, limpia y educada. Cuando salimos, se queda en casa sin ladrar ni molestar a los vecinos. No estropea los muebles y nosotras nos ocupamos de que el piso esté siempre limpio y cuidado."),
- together="Alena and Kristina on a walk, with Freya sitting beside them and looking up",
- freyaalt="Freya, our small black and tan dog, wearing her harness",
- openfam="Open the full photo of the three of us", openfreya="Open Freya’s full photo",
+ freyaes=("Os presentamos a Freya","Es la pequeña que llevamos en brazos. La adoptamos en una protectora. Pesa solo 8 kg y es muy tranquila, limpia y educada. Cuando salimos, se queda en casa sin ladrar ni molestar a los vecinos. No estropea los muebles y nosotras nos ocupamos de que el piso esté siempre limpio y cuidado."),
+ together="The three of us by the sea, Freya in a pink harness",
+ freyaalt="Freya, our small black and tan dog, held in front of a bright blue door",
  conth="Let’s arrange a viewing",
  contp="We’d love to see the apartment and meet you. Call or write to either of us in English or Russian. Our move-in date is flexible, and we’re happy to discuss the details of our stay.",
  call="Call {n} at {p}", sms="SMS", hint="The WhatsApp button opens a chat with a short greeting already written. You can edit it before sending.",
@@ -65,7 +66,7 @@ T["ru"] = dict(
  h1="Ваша квартира в&nbsp;бережных руках",
  lead="Мы Алёна и Кристина. Мы вместе 20 лет, у нас ИТ-бизнес, и мы переехали в Испанию, чтобы здесь жить. Хотим снять квартиру с мебелью в Барселоне или рядом и заботиться о ней как о своей.",
  cta="Договориться о просмотре", meet="Познакомиться с Фреей",
- famalt="Алёна и Кристина стоят рядом у моря",
+ famalt="Алёна и Кристина улыбаются в зале театра",
  sheet="Коротко о нас",
  facts=[("Кто мы","Пара, вместе 20 лет, обеим по 39"),("Доход","Высокий и стабильный, подтвердим по запросу"),("Работа","Владелица ИТ-компании и ИТ-аналитик в компании из США"),
         ("Что ищем","Квартиру с мебелью в Барселоне или рядом"),("Дома","Не курим, не пьём, вечеринок не устраиваем"),("Заезд","Дата гибкая, подстроимся под вас")],
@@ -87,12 +88,11 @@ T["ru"] = dict(
   ("Бережно к вашим вещам","Аккуратно обращаемся с мебелью, полами и техникой, соблюдаем правила ухода и сразу сообщим, если что-то потребует внимания."),
   ("Тишина","Днём работаем, ночью спим. Не шумим и соблюдаем часы тишины."),
   ("Соседям с нами легко","Мы обе не пьём и не курим, не устраиваем вечеринок и соблюдаем правила дома.")],
- freyah="Знакомьтесь, Фрея", freyalead="Это та малышка, которая смотрит на нас на фото.",
+ freyah="Знакомьтесь, Фрея", freyalead="Это та малышка у нас на руках.",
  freyap="Мы взяли Фрею из приюта. Она весит всего 8 кг, очень милая, спокойная и воспитанная. Когда мы уходим, остаётся спокойной, не лает, не мешает соседям и не портит мебель. А мы следим, чтобы в квартире всегда было чисто и ухоженно.",
  freyaes=None,
- together="Алёна и Кристина на прогулке, рядом сидит Фрея и смотрит на них",
- freyaalt="Фрея, наша небольшая чёрно-рыжая собака в шлейке",
- openfam="Открыть полное фото, где мы втроём", openfreya="Открыть полное фото Фреи",
+ together="Мы втроём у моря, Фрея на руках",
+ freyaalt="Фрея, наша небольшая чёрно-рыжая собака, на руках у ярко-синей двери",
  conth="Давайте договоримся о просмотре",
  contp="Будем рады посмотреть квартиру и познакомиться с вами. Звоните или пишите любой из нас по-русски или по-английски. Дата заезда гибкая, детали с удовольствием обсудим.",
  call="Позвонить: {n}, {p}", sms="SMS", hint="Кнопка WhatsApp открывает чат с готовым приветствием. Перед отправкой его можно изменить.",
@@ -107,7 +107,7 @@ T["ca"] = dict(
  h1="El vostre pis, en bones mans",
  lead="Som l’Alena i la Kristina. Fa 20 anys que estem juntes, tenim una empresa informàtica i ens hem mudat a Espanya per viure-hi. Ens agradaria llogar un pis moblat a Barcelona o als voltants i cuidar-lo com si fos nostre.",
  cta="Concertem una visita", meet="Coneixeu la Freya",
- famalt="L’Alena i la Kristina, juntes a la vora del mar",
+ famalt="L’Alena i la Kristina, somrients a la platea d’un teatre",
  sheet="Qui som, en poques paraules",
  facts=[("Qui som","Una parella, juntes des de fa 20 anys, totes dues de 39"),("Ingressos","Alts i estables, amb justificants si ens els demaneu"),("Feina","Propietària d’una empresa informàtica i analista informàtica en una empresa dels EUA"),
         ("Què busquem","Un pis moblat a Barcelona o als voltants"),("A casa","No fumem, no bevem i no fem festes"),("Entrada","Flexible, quan us vagi bé")],
@@ -129,12 +129,11 @@ T["ca"] = dict(
   ("Cura amb les vostres coses","Tractem amb cura els mobles, el terra i els electrodomèstics, seguim les instruccions i us avisarem de seguida si cal revisar res."),
   ("Tranquil·les de mena","De dia treballem i de nit dormim. No fem soroll i respectem les hores de descans."),
   ("Bones veïnes","Cap de les dues no fuma ni beu. No fem festes i respectem les normes de la comunitat.")],
- freyah="Us presentem la Freya", freyalead="És la petita que ens mira a la foto.",
+ freyah="Us presentem la Freya", freyalead="És la petita que portem a coll.",
  freyap="Vam adoptar la Freya en una protectora. Només pesa 8 kg i és molt dolça, tranquil·la i ben educada. Quan sortim, es queda a casa sense bordar ni molestar els veïns, i no fa malbé els mobles. Nosaltres ens encarreguem que el pis estigui sempre net i ben cuidat.",
  freyaes=None,
- together="L’Alena i la Kristina passejant, amb la Freya asseguda al costat mirant-les",
- freyaalt="La Freya, la nostra gosseta negra i marró, amb l’arnès",
- openfam="Obre la foto sencera de totes tres", openfreya="Obre la foto sencera de la Freya",
+ together="Totes tres a la vora del mar, amb la Freya a coll",
+ freyaalt="La Freya, la nostra gosseta negra i marró, a coll davant d’una porta blava",
  conth="Quedem per veure el pis?",
  contp="Ens encantaria veure el pis i conèixer-vos. Truqueu o escriviu a qualsevol de les dues en anglès o en rus. La data d’entrada és flexible i podem parlar de tots els detalls de l’estada.",
  call="Truca a {n}: {p}", sms="SMS", hint="El botó de WhatsApp obre un xat amb una salutació ja escrita. La podeu canviar abans d’enviar-la.",
@@ -143,6 +142,10 @@ T["ca"] = dict(
 
 # Our story and business. Sources: Alena's own words, hot-head.ru (clients, awards, cases), wildfire-map.org, chat-downloader.com
 T["en"].update(
+ sup="Freya on a paddleboard, held close, with reeds behind",
+ stageh="On stage and at industry events",
+ stage=[('A talk with a microphone in hand', 'Surovy Piter Forum'), ('A talk in front of a slide', 'Stachka conference'), ('A full hall during a talk', 'Surovy Piter Forum, the audience'), ('A talk beside the forum screen', 'EFEA, the Eurasian Event Forum'), ('A group of seven at the event’s press wall', 'Surovy Piter SMM')],
+ steps="With Freya in our arms on a flight of steps above the city", evening="An evening at the theatre", cafe="Coffee and a pastry in a café",
  storyh="Twenty years together, now in Spain",
  story=["We’ve been together for 20 years and built our IT business in Russia. Now we’ve moved to Spain to live here and grow it here.",
   "We also work with the US: Kristina is an IT analyst for an American company."],
@@ -155,6 +158,10 @@ T["en"].update(
  awh="Runet Rating awards, 2026", awp="Our agency HotHeads Band in Russia’s ranking of targeted advertising agencies:",
  aw=[("20","20th overall"),("3","3rd in commercial education"),("4","4th in education")], awalt="Runet Rating 2026 diploma: ")
 T["ru"].update(
+ sup="Фрея на сапборде, на руках, позади камыши",
+ stageh="На сцене и на отраслевых событиях",
+ stage=[('Выступление с микрофоном', '«Суровый Питерский Форум»'), ('Выступление у слайда', 'Конференция «Стачка»'), ('Полный зал во время выступления', '«Суровый Питерский Форум», зал'), ('Выступление у экрана форума', 'EFEA, Евразийский ивент-форум'), ('Группа из семи человек у пресс-волла', '«Суровый Питерский SMM»')],
+ steps="С Фреей на руках на лестнице над городом", evening="Вечер в театре", cafe="Кофе с выпечкой в кафе",
  storyh="Двадцать лет вместе, теперь в Испании",
  story=["Мы вместе 20 лет и построили ИТ-бизнес в России. Теперь переехали в Испанию, чтобы жить здесь и развивать его здесь.",
   "Работаем и с США: Кристина ИТ-аналитик в американской компании."],
@@ -167,6 +174,10 @@ T["ru"].update(
  awh="Награды «Рейтинга Рунета», 2026", awp="Наше агентство HotHeads Band среди агентств таргетированной рекламы России:",
  aw=[("20","20 место в общем рейтинге"),("3","3 место в коммерческом образовании"),("4","4 место в образовании")], awalt="Диплом «Рейтинга Рунета» 2026: ")
 T["ca"].update(
+ sup="La Freya a coll sobre una taula de pàdel surf, amb canyes al fons",
+ stageh="A l’escenari i en esdeveniments del sector",
+ stage=[('Una ponència amb el micròfon a la mà', 'Surovy Piter Forum'), ('Una ponència davant d’una diapositiva', 'Congrés Stachka'), ('La sala plena durant una ponència', 'Surovy Piter Forum, el públic'), ('Una ponència al costat de la pantalla del fòrum', 'EFEA, Fòrum Eurasiàtic d’Esdeveniments'), ('Un grup de set persones al photocall', 'Surovy Piter SMM')],
+ steps="Amb la Freya a coll en unes escales sobre la ciutat", evening="Un vespre al teatre", cafe="Cafè i pasta en una cafeteria",
  storyh="Vint anys juntes, ara a Espanya",
  story=["Fa 20 anys que estem juntes i vam crear la nostra empresa informàtica a Rússia. Ara ens hem mudat a Espanya per viure-hi i fer-la créixer aquí.",
   "També treballem amb els Estats Units: la Kristina és analista informàtica en una empresa nord-americana."],
@@ -179,15 +190,19 @@ T["ca"].update(
  awh="Premis Runet Rating 2026", awp="La nostra agència HotHeads Band en el rànquing d’agències de publicitat segmentada de Rússia:",
  aw=[("20","20è lloc general"),("3","3r lloc en formació comercial"),("4","4t lloc en educació")], awalt="Diploma Runet Rating 2026: ")
 
+STAGE = [("forum", 900, 1081), ("stachka", 1000, 667), ("hall", 1000, 667), ("efea", 1000, 667), ("team", 1000, 667)]
+
 def business(t):
     ex = "".join(f'<a class="app" href="{u}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="@assets/{i}.webp" width="900" height="472" alt=""><h3>{n}</h3><p>{d}</p></a>' for i, u, n, d in t["ex"])
     w = "".join(f'<div><h3>{a}</h3><p>{b}</p><div class="links"><a href="{u}" target="_blank" rel="noopener noreferrer">{l}</a></div></div>' for a, b, u, l in t["work2"])
     aw = "".join(f'<li><img loading="lazy" src="@assets/award-2026-{n}.webp" width="420" height="595" alt="{t["awalt"]}{x}"><span>{x}</span></li>' for n, x in t["aw"])
+    st = "".join(f'<figure><img loading="lazy" src="@assets/stage-{i}.webp" width="{w}" height="{h}" alt="{a}"><figcaption>{c}</figcaption></figure>' for (i, w, h), (a, c) in zip(STAGE, t["stage"]))
     return f'''<section class="biz" id="business" aria-labelledby="biz-title"><div class="wrap">
       <div class="head"><h2 id="biz-title">{t["bizh"]}</h2><p>{t["bizp"]}</p></div>
       <div class="two">{ex}{w}</div>
       <div class="proof"><div><h3>{t["clih"]}</h3><p class="lead">{t["cli"]}</p></div>
       <div><h3>{t["awh"]}</h3><p>{t["awp"]}</p><ul>{aw}</ul></div></div>
+      <h3 class="stageh">{t["stageh"]}</h3><div class="stage">{st}</div>
     </div></section>'''
 
 def person(t, key):
@@ -199,14 +214,14 @@ def person(t, key):
         b.append(f'<a class="btn wa" href="https://wa.me/{tel[1:]}?text={msg}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp: {n}">WhatsApp</a>')
     if c["telegram"]:
         b.append(f'<a class="btn line" href="https://t.me/{c["telegram"]}?text={msg}" target="_blank" rel="noopener noreferrer" aria-label="Telegram: {n}">Telegram</a>')
-    if c["instagram"]:
-        b.append(f'<a class="btn line" href="https://www.instagram.com/{c["instagram"]}/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: {n}">Instagram</a>')
     b.append(f'<a class="btn line" href="sms:{tel}" aria-label="SMS: {n}">{t["sms"]}</a>')
+    soc = "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer" aria-label="{x}: {n}">{x}</a>' for x, u in c["socials"])
+    soc = f'<div class="soc">{soc}</div>' if soc else ""
     call = escape(t["call"].format(n=n, p=c["phone"]))
     img = "alena" if key == "alena" else "kristina"
     return f'''<div class="person"><img loading="lazy" src="@assets/{img}.webp" width="96" height="96" alt=""><div>
           <h3>{n}</h3><a class="phone" href="tel:{tel}" aria-label="{call}">{c["phone"]}</a>
-          <div class="btns">{"".join(b)}</div></div></div>'''
+          <div class="btns">{"".join(b)}</div>{soc}</div></div>'''
 
 def profile(d, key):
     size = 'width="670" height="619"' if key == "alena" else 'width="351" height="324"'
@@ -235,9 +250,9 @@ def page(code, path, ver):
   <meta name="description" content="{escape(t["desc"])}">
   <meta property="og:title" content="{escape(t["title"])}">
   <meta property="og:description" content="{escape(t["ogdesc"])}">
-  <meta property="og:image" content="{BASE}assets/family.webp">
+  <meta property="og:image" content="{BASE}assets/photo-theatre.webp">
   <title>{escape(t["title"])}</title>
-  {alts}<link rel="icon" href="@assets/family.webp">
+  {alts}<link rel="icon" href="@assets/photo-theatre.webp">
   <link rel="preload" href="@assets/fonts/dela-gothic-one-{sub}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="@style.css?v={ver}">
 </head>
@@ -253,13 +268,14 @@ def page(code, path, ver):
     <div><h1 id="hero-title">{t["h1"]}</h1>
       <p class="lead">{t["lead"]}</p>
       <div class="actions"><a class="btn ink" href="#contact">{t["cta"]}</a><a class="more" href="#freya">{t["meet"]}</a></div></div>
-    <div class="arch"><img class="family" src="@assets/family.webp" width="484" height="545" alt="{t["famalt"]}" fetchpriority="high"></div>
+    <div class="arch"><img class="family" src="@assets/photo-theatre.webp" width="1000" height="1098" alt="{t["famalt"]}" fetchpriority="high"></div>
   </section>
   </div>
   <div class="tiles" aria-hidden="true"></div>
   <main>
     <section class="wrap sheet" aria-labelledby="sheet-title"><h2 id="sheet-title">{t["sheet"]}</h2><dl>{facts}</dl>
-      <div class="story"><h2>{t["storyh"]}</h2><div>{"".join(f"<p>{x}</p>" for x in t["story"])}</div></div></section>
+      <div class="story"><div><h2>{t["storyh"]}</h2>{"".join(f"<p>{x}</p>" for x in t["story"])}</div>
+      <div class="pair"><img loading="lazy" src="@assets/photo-evening.webp" width="900" height="1250" alt="{t["evening"]}"><img loading="lazy" src="@assets/photo-cafe.webp" width="900" height="1208" alt="{t["cafe"]}"></div></div></section>
     <section class="work" id="work" aria-labelledby="work-title"><div class="wrap">
       <div class="head"><h2 id="work-title">{t["workh"]}</h2><p>{t["workp"]}</p></div>
       <div class="profiles">
@@ -275,8 +291,10 @@ def page(code, path, ver):
     <section class="freya wrap" id="freya" aria-labelledby="freya-title">
       <div class="freya-copy"><h2 id="freya-title">{t["freyah"]}</h2><p class="lead">{t["freyalead"]}</p><p>{t["freyap"]}</p>{es}</div>
       <div class="photos">
-        <a href="@assets/together-with-freya.jpeg" target="_blank" rel="noopener" aria-label="{t["openfam"]}"><img class="tall" loading="lazy" src="@assets/together-with-freya.jpeg" width="900" height="1600" alt="{t["together"]}"></a>
-        <a class="dog" href="@assets/freya.jpeg" target="_blank" rel="noopener" aria-label="{t["openfreya"]}"><img loading="lazy" src="@assets/freya.jpeg" width="900" height="1600" alt="{t["freyaalt"]}"></a>
+        <div><img class="tall" loading="lazy" src="@assets/photo-freya-blue.webp" width="720" height="1140" alt="{t["freyaalt"]}">
+        <img loading="lazy" src="@assets/photo-sea.webp" width="720" height="940" alt="{t["together"]}"></div>
+        <div><img loading="lazy" src="@assets/photo-freya-steps.webp" width="900" height="1179" alt="{t["steps"]}">
+        <img class="tall" loading="lazy" src="@assets/photo-freya-sup.webp" width="900" height="1133" alt="{t["sup"]}"></div>
       </div>
     </section>
     <section class="contact" id="contact" aria-labelledby="contact-title"><div class="wrap">
